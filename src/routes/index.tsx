@@ -817,12 +817,12 @@ function ValoresCorporativosSection() {
         <div className="flex justify-center mt-10">
           <a
             href="#contato"
-            className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-white shadow-xs"
+            className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#2563eb] text-white shadow-xs"
           >
             <span className="relative z-10 transition-all duration-500 font-semibold">
               Falar com um especialista
             </span>
-            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-white text-blue-600 rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
               <ArrowUpRight size={16} />
             </div>
           </a>
