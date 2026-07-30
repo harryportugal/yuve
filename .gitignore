@@ -1,0 +1,7 @@
+node_modules
+dist
+.output
+.tanstack
+.cache
+.DS_Store
+*.log

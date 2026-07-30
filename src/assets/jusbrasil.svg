@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 50" fill="none">
+  <g fill="#FFFFFF">
+    <path d="M14 10C10.6863 10 8 12.6863 8 16V34C8 37.3137 10.6863 40 14 40H32C35.3137 40 38 37.3137 38 34V16C38 12.6863 35.3137 10 32 10H14ZM20 17H26V30C26 32.2091 24.2091 34 22 34C19.7909 34 18 32.2091 18 30H20.5C20.5 30.8284 21.1716 31.5 22 31.5C22.8284 31.5 23.5 30.8284 23.5 30V19.5H20V17Z" />
+    <text x="46" y="34" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" font-size="24" letter-spacing="-0.5">jusbrasil</text>
+  </g>
+</svg>
