@@ -186,8 +186,6 @@
   padding-bottom: 0.15em; /* extra room so descenders get the gradient */
 }
 
-}
-
 /* ── HIDE SCROLLBAR GLOBALLY ── */
 ::-webkit-scrollbar {
   display: none !important;
@@ -196,7 +194,11 @@
 }
 
 html, body {
-  -ms-overflow-style: none !important;  /* Footer CTA Title & Description */
+  -ms-overflow-style: none !important;  /* IE and Edge */
+  scrollbar-width: none !important;  /* Firefox */
+}
+
+/* Footer CTA Title & Description */
 .cta-title {
   font-family: 'Inter Tight', 'Inter', sans-serif !important;
   font-size: clamp(30px, 3.6vw, 44px) !important;
@@ -224,13 +226,6 @@ html, body {
 .cta-desc strong {
   font-weight: 600 !important;
   color: #ffffff !important;
-}
-
-/* Marca d'água de fundo gigante */
-.footer-watermark::after {
-  content: "YUVE";
-}
-  scrollbar-width: none !important;  /* Firefox */
 }
 
 /* ── LENIS SMOOTH SCROLL ── */
