@@ -32,6 +32,11 @@ export function Copy({
     const inners = el.querySelectorAll<HTMLElement>('.copy-line-inner')
     if (!inners.length) return
 
+    // Safety fallback: Ensure text becomes 100% visible even if ScrollTrigger or translation interrupts event
+    const fallbackTimer = setTimeout(() => {
+      gsap.set(inners, { y: '0%', opacity: 1 })
+    }, delay * 1000 + 700)
+
     // Create GSAP context for safe cleanup
     const ctx = gsap.context(() => {
       gsap.set(inners, { y: '110%', opacity: 0 })
@@ -45,7 +50,7 @@ export function Copy({
         delay,
         scrollTrigger: {
           trigger: el,
-          start: 'top 92%',
+          start: 'top 95%',
           once: true,
           onRefresh: (self) => {
             if (self.progress > 0) {
@@ -56,7 +61,10 @@ export function Copy({
       })
     }, el)
 
-    return () => ctx.revert()
+    return () => {
+      clearTimeout(fallbackTimer)
+      ctx.revert()
+    }
   }, [delay])
 
   // If text string, split by words into masked inner spans
@@ -73,10 +81,10 @@ export function Copy({
         {words.map((word, i) => (
           <span
             key={i}
-            className="inline-block overflow-hidden py-0.5 -my-0.5 align-bottom"
+            className="inline-block overflow-hidden py-1 -my-1 align-bottom"
           >
             <span className="copy-line-inner inline-block">
-              {word}&nbsp;
+              {word}{i < words.length - 1 ? '\u00A0' : ''}
             </span>
           </span>
         ))}
@@ -93,7 +101,7 @@ export function Copy({
       className={className}
       style={style}
     >
-      <span className="block overflow-hidden py-0.5 -my-0.5">
+      <span className="block overflow-hidden py-1 -my-1">
         <span className="copy-line-inner block">{children}</span>
       </span>
     </Component>

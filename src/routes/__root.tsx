@@ -15,6 +15,10 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
+        name: 'google',
+        content: 'notranslate',
+      },
+      {
         title: 'Yuve B2B: Soluções em Antecipação de Créditos Judiciais',
       },
       {
@@ -56,7 +60,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR" translate="no" className="notranslate">
       <head>
         <HeadContent />
       </head>

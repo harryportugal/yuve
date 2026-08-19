@@ -110,12 +110,26 @@ function AnimatedNumber({
   padZero = false,
 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const isVisible = useInView(ref, { once: true, margin: '-40px' })
+  const isVisible = useInView(ref, { once: true, amount: 0.01 })
   const [displayValue, setDisplayValue] = useState(0)
+  const [hasStarted, setHasStarted] = useState(false)
 
   useEffect(() => {
-    if (!isVisible) return
-    const duration = 1400
+    // Safety fallback: Ensure animation starts even if Observer is delayed or Chrome Translate modifies DOM
+    const timer = setTimeout(() => {
+      setHasStarted(true)
+    }, 600)
+
+    if (isVisible) {
+      setHasStarted(true)
+    }
+
+    return () => clearTimeout(timer)
+  }, [isVisible])
+
+  useEffect(() => {
+    if (!hasStarted) return
+    const duration = 1200
     const startTime = performance.now()
 
     function update(now: number) {
@@ -132,20 +146,25 @@ function AnimatedNumber({
       }
     }
 
-    requestAnimationFrame(update)
-  }, [isVisible, value])
+    const animFrame = requestAnimationFrame(update)
+    return () => cancelAnimationFrame(animFrame)
+  }, [hasStarted, value])
 
   const numVal = decimals > 0 ? displayValue : Math.floor(displayValue)
-  const formatted = decimals > 0
-    ? numVal.toFixed(decimals)
+  const formattedNumber = decimals > 0
+    ? numVal.toFixed(decimals).replace('.', ',')
     : numVal.toString()
 
   const finalString = padZero && Math.floor(displayValue) < 10
-    ? `0${formatted}`
-    : formatted
+    ? `0${formattedNumber}`
+    : formattedNumber
 
   return (
-    <span ref={ref}>
+    <span
+      ref={ref}
+      translate="no"
+      className="notranslate inline-block select-none"
+    >
       {prefix}
       {finalString}
       {suffix}
@@ -1534,10 +1553,10 @@ function IndexComponent() {
 
             {/* Bottom White Overlay Card */}
             <div className="relative z-10 rounded-[22px] bg-white p-6 md:p-7 text-slate-950 mt-auto">
-              <div className="text-[48px] sm:text-[54px] md:text-[50px] font-normal md:font-semibold leading-none tracking-tight text-slate-950">
+              <div className="text-[48px] sm:text-[54px] md:text-[50px] font-normal leading-none tracking-tight text-slate-950">
                 <AnimatedNumber value={120} suffix="+" />
               </div>
-              <p className="mt-2 text-[15px] sm:text-[16px] md:text-[14px] text-slate-700 font-normal md:font-medium leading-snug">
+              <p className="mt-2 text-[15px] sm:text-[16px] md:text-[14px] text-slate-700 font-normal leading-snug">
                 Escritórios de advocacia e empresas parceiras atendidas.
               </p>
             </div>
@@ -1559,10 +1578,10 @@ function IndexComponent() {
             />
 
             <div className="relative z-10">
-              <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal md:font-semibold text-slate-950">
+              <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal text-slate-950">
                 Compromisso com liquidez
               </div>
-              <div className="text-[54px] sm:text-[60px] md:text-[56px] font-normal md:font-bold tracking-tight text-slate-950 leading-none mt-1.5">
+              <div className="text-[54px] sm:text-[60px] md:text-[56px] font-normal tracking-tight text-slate-950 leading-none mt-1.5">
                 <AnimatedNumber value={100} suffix="%" />
               </div>
             </div>
@@ -1581,7 +1600,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-full bg-[#171717] text-[#c9a86a] flex items-center justify-center shadow-xs">
                     <Check className="w-3 h-3 stroke-[2.5]" />
                   </div>
-                  <span className="text-[12px] sm:text-[13px] font-normal md:font-semibold text-slate-900 tracking-tight">
+                  <span className="text-[12px] sm:text-[13px] font-normal text-slate-900 tracking-tight">
                     Transferência Pix Concluída
                   </span>
                 </div>
@@ -1589,10 +1608,10 @@ function IndexComponent() {
 
               {/* Transfer amount with gold accent */}
               <div className="flex items-baseline justify-between mb-2.5">
-                <div className="text-[20px] sm:text-[22px] font-normal md:font-bold text-slate-950 tracking-tight font-sans">
+                <div className="text-[20px] sm:text-[22px] font-normal text-slate-950 tracking-tight font-sans">
                   R$ 485.000<span className="text-[13px] text-slate-500 font-normal">,00</span>
                 </div>
-                <span className="text-[11px] text-slate-500 font-normal md:font-medium">Hoje, 14:32</span>
+                <span className="text-[11px] text-slate-500 font-normal">Hoje, 14:32</span>
               </div>
 
               {/* Animated Transfer Beam Path between Yuve & Client */}
@@ -1618,7 +1637,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-md bg-[#171717] text-[#c9a86a] flex items-center justify-center text-[9px] font-bold">
                     Y
                   </div>
-                  <span className="text-[12px] font-normal md:font-semibold text-slate-800">Yuve B2B</span>
+                  <span className="text-[12px] font-normal text-slate-800">Yuve B2B</span>
                 </div>
 
                 {/* Arrow */}
@@ -1633,7 +1652,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-md bg-[#c9a86a] text-[#0b0b0c] flex items-center justify-center text-[9px] font-bold">
                     P
                   </div>
-                  <span className="text-[12px] font-normal md:font-semibold text-slate-800">Parceiro</span>
+                  <span className="text-[12px] font-normal text-slate-800">Parceiro</span>
                 </div>
               </div>
             </motion.div>
@@ -1649,7 +1668,7 @@ function IndexComponent() {
               </div>
 
               {/* Quote text */}
-              <p className="mt-4 text-[15px] sm:text-[16px] md:text-[14px] leading-relaxed text-slate-950 font-normal md:font-semibold">
+              <p className="mt-4 text-[15px] sm:text-[16px] md:text-[14px] leading-relaxed text-slate-950 font-normal">
                 R$ 54 Milhões de reais negociados em 2026
               </p>
             </div>
@@ -1670,13 +1689,13 @@ function IndexComponent() {
               <Award className="absolute -right-3 -top-3 w-36 h-36 text-slate-950/[0.08] pointer-events-none stroke-[1] rotate-12" />
 
               <div className="relative z-10">
-                <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal md:font-semibold text-slate-950">
+                <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal text-slate-950">
                   Expertise acumulada
                 </div>
-                <div className="text-[50px] sm:text-[58px] md:text-[54px] font-normal md:font-bold tracking-tight text-slate-950 leading-none mt-2">
+                <div className="text-[50px] sm:text-[58px] md:text-[54px] font-normal tracking-tight text-slate-950 leading-none mt-2">
                   <AnimatedNumber value={40} suffix=" anos" />
                 </div>
-                <div className="text-[19px] sm:text-[22px] md:text-[20px] font-normal md:font-bold text-slate-950 tracking-tight mt-1.5">
+                <div className="text-[19px] sm:text-[22px] md:text-[20px] font-normal text-slate-950 tracking-tight mt-1.5">
                   +7 anos de mercado
                 </div>
               </div>
@@ -1697,10 +1716,10 @@ function IndexComponent() {
               {/* Refined low-opacity background watermark icon */}
               <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-20 h-20 text-white/[0.06] pointer-events-none stroke-[1]" />
 
-              <span className="relative z-10 text-[16px] sm:text-[17px] md:text-[15px] font-normal md:font-medium text-slate-200">
+              <span className="relative z-10 text-[16px] sm:text-[17px] md:text-[15px] font-normal text-slate-200">
                 Operação & Compliance
               </span>
-              <span className="relative z-10 text-[28px] sm:text-[34px] md:text-[32px] font-normal md:font-bold text-white tracking-tight">
+              <span className="relative z-10 text-[28px] sm:text-[34px] md:text-[32px] font-normal text-white tracking-tight">
                 100% seguro
               </span>
             </motion.div>
@@ -2026,7 +2045,7 @@ function AlgunsNumerosSection() {
       id: 1,
       prefix: '',
       value: 54,
-      suffix: 'mi',
+      suffix: ' Mi',
       numberColor: 'text-[#c9a86a]',
       title: null,
       description: (
@@ -2128,7 +2147,10 @@ function AlgunsNumerosSection() {
               }`}
             >
               {/* Big Animated Number */}
-              <div className={`text-[44px] sm:text-[48px] md:text-[54px] font-normal tracking-tight leading-none mb-3 font-sans text-center ${stat.numberColor}`}>
+              <div
+                translate="no"
+                className={`notranslate text-[44px] sm:text-[48px] md:text-[54px] font-normal tracking-tight leading-none mb-3 font-sans text-center ${stat.numberColor}`}
+              >
                 <AnimatedNumber
                   value={stat.value}
                   prefix={stat.prefix}
@@ -2140,7 +2162,10 @@ function AlgunsNumerosSection() {
 
               {/* Title if present */}
               {stat.title && (
-                <div className="text-[14px] md:text-[15px] font-bold text-slate-950 mb-2 leading-snug text-center max-w-[210px]">
+                <div
+                  translate="no"
+                  className="notranslate text-[14px] md:text-[15px] font-bold text-slate-950 mb-2 leading-snug text-center max-w-[210px]"
+                >
                   {stat.title}
                 </div>
               )}
