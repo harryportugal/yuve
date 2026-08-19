@@ -32,19 +32,23 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.16 0.01 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.01 260);
-  --muted: oklch(0.97 0.005 260);
-  --muted-foreground: oklch(0.62 0.01 260);
-  --border: oklch(0.92 0.005 260);
-  --accent: oklch(0.88 0.18 95);
-  --accent-foreground: oklch(0.16 0.01 260);
-  --surface-dark: oklch(0.16 0.01 260);
-  --pill: oklch(0.97 0.005 260);
-  --pill-foreground: oklch(0.16 0.01 260);
-  --pill-chip: oklch(1 0 0);
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --muted: #f4f4f6;
+  --muted-foreground: #666666;
+  --border: #e6e6e8;
+  --accent: #c9a86a;
+  --accent-foreground: #0b0b0c;
+  --surface-dark: #0b0b0c;
+  --pill: #f0f0f2;
+  --pill-foreground: #111111;
+  --pill-chip: #ffffff;
+  --gold: #c9a86a;
+  --gold-light: #d1b488;
+  --gold-dark: #b89355;
+  --charcoal: #0b0b0c;
 }
 
 @layer base {
@@ -53,10 +57,10 @@
     box-shadow: none !important;
   }
   .hero-solicite-btn {
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10) !important;
+    box-shadow: 0 2px 12px rgba(201, 168, 106, 0.25) !important;
   }
   .hero-solicite-btn:hover {
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14) !important;
+    box-shadow: 0 4px 18px rgba(201, 168, 106, 0.35) !important;
   }
   html, body {
     font-family: var(--font-sans);
@@ -72,13 +76,13 @@
 
 .mesh-showcase {
   position: relative;
-  background: radial-gradient(120% 150% at 30% 20%, #0047ff 0%, #002aa8 60%, #01123d 100%);
+  background: radial-gradient(120% 150% at 30% 20%, #1c1a17 0%, #121110 50%, #0b0b0c 100%);
   overflow: hidden;
-  border: 1px solid rgba(255, 210, 9, 0.3);
+  border: 1px solid rgba(201, 168, 106, 0.28);
   box-shadow: none;
 }
 
-/* Organic fluid yellow ambient glow */
+/* Organic fluid champagne gold ambient glow */
 .mesh-showcase::before {
   content: "";
   position: absolute;
@@ -88,8 +92,8 @@
   height: 170%;
   background: radial-gradient(
     ellipse 55% 40% at 50% 50%,
-    rgba(255, 210, 9, 0.45) 0%,
-    rgba(255, 195, 0, 0.15) 45%,
+    rgba(201, 168, 106, 0.35) 0%,
+    rgba(209, 180, 136, 0.12) 45%,
     transparent 75%
   );
   filter: blur(40px);
@@ -127,7 +131,7 @@
   }
 }
 
-.star { color: oklch(0.86 0.19 90); }
+.star { color: #c9a86a; }
 
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -174,9 +178,9 @@
 .shine-word {
   background: linear-gradient(
     105deg,
-    #eab308 30%,
-    #fef9c3 50%,
-    #eab308 70%
+    #c9a86a 25%,
+    #fbf5e6 50%,
+    #c9a86a 75%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;

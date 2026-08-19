@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { ArrowUpRight, Scale, Clock, Zap, BarChart3, TrendingUp, ShieldCheck, Award, BadgeCheck, ScanSearch, LineChart, Handshake, ChevronLeft, ChevronRight, ArrowRight, Sparkles, FileCheck, Cpu, Banknote, Crown, Lock, Layers, Building2, Check, ChevronDown } from 'lucide-react'
+import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { ArrowUpRight, Scale, Clock, Zap, BarChart3, TrendingUp, ShieldCheck, Award, BadgeCheck, ScanSearch, LineChart, Handshake, ChevronLeft, ChevronRight, ArrowRight, FileCheck, Cpu, Banknote, Crown, Lock, Layers, Building2, Check, ChevronDown, SlidersHorizontal } from 'lucide-react'
 
 import mainLogo from '../assets/main-logo.svg'
 import nixoleLogo from '../assets/nixole-logo.svg'
@@ -20,7 +20,7 @@ import complianceGovernanceImg from '../assets/compliance-governance.png'
 import operationalFlexibilityImg from '../assets/operational-flexibility.png'
 import investmentFundImg from '../assets/investment-fund.png'
 import lawFirmOfficeImg from '../assets/law-firm-office.png'
-import yuveLogo from '../assets/yuve logo.png'
+import yuveLogo from '../assets/logozin.png'
 
 import btgLogo from '../assets/btg.svg'
 import xpLogo from '../assets/xp.svg'
@@ -32,6 +32,8 @@ import b3Logo from '../assets/b3.svg'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+import Copy from '../components/Copy'
 
 export const Route = createFileRoute('/')({
   component: IndexComponent,
@@ -159,6 +161,8 @@ const FILL_WORDS = [
   { w: 'precatórios', hl: null },
   { w: 'em', hl: null },
   { w: 'liquidez', hl: 'liquidez' },
+  { w: 'e', hl: 'liquidez' },
+  { w: 'rentabilidade', hl: 'liquidez' },
   { w: 'real.', hl: 'liquidez' },
   { w: 'Com', hl: null },
   { w: 'mais', hl: null },
@@ -191,19 +195,17 @@ const FILL_WORDS = [
 ]
 
 const UNDERLINE_CFG: Record<string, { color: string }> = {
-  liquidez:      { color: '#2563eb' },
-  transparencia: { color: '#f59e0b' },
-  agilidade:     { color: '#f59e0b' },
+  liquidez:      { color: '#c9a86a' },
+  transparencia: { color: '#d1b488' },
+  agilidade:     { color: '#c9a86a' },
 }
 
 function ScrollFillSection() {
   const containerRef  = useRef<HTMLDivElement>(null)
-  const stickyRef     = useRef<HTMLDivElement>(null)
   const wordRefs      = useRef<(HTMLSpanElement | null)[]>([])
   const pathRefs      = useRef<Record<string, SVGPathElement | null>>({})
   const pathLens      = useRef<Record<string, number>>({})
 
-  // Render the DOM first, then drive everything with GSAP
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
 
@@ -211,8 +213,9 @@ function ScrollFillSection() {
     if (!container) return
 
     const N = FILL_WORDS.length
-    const PATH_LEN = 300 // matches viewBox
+    const PATH_LEN = 300
 
+    // Set up underline paths
     Object.keys(pathRefs.current).forEach(id => {
       const el = pathRefs.current[id]
       if (!el) return
@@ -221,42 +224,48 @@ function ScrollFillSection() {
       gsap.set(el, { strokeDasharray: len, strokeDashoffset: len })
     })
 
-    // Master timeline — scrub: 1.2 = natural fill during normal page scroll
+    // Master timeline — scrub: 0.8 = responsive sync with scroll
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: container,
-        start: 'top 80%',
-        end: 'bottom 35%',
-        scrub: 1.2,
+        start: 'top 82%',
+        end: 'center 42%',
+        scrub: 0.8,
       },
     })
 
-    // Word fill: each word animates from muted gray → near-black
-    const spread = 84
-    const wordDur = (spread / N) * 1.4
+    // Word color fill animation: muted gray → deep charcoal or champagne gold
+    const wordDur = 100 / N
     wordRefs.current.forEach((el, i) => {
       if (!el) return
-      tl.fromTo(el,
+      const isGold = FILL_WORDS[i].hl !== null
+      tl.fromTo(
+        el,
         { color: '#c2ccd8' },
-        { color: '#0a0a0a', ease: 'power1.inOut', duration: wordDur },
-        (i / N) * spread
+        {
+          color: isGold ? '#c9a86a' : '#0a0a0a',
+          fontWeight: isGold ? 500 : 400,
+          ease: 'power1.out',
+          duration: wordDur * 1.4,
+        },
+        i * wordDur * 0.95
       )
     })
 
-    // SVG underline strokes — draw after their last word is filled
-    const underlineCfg: { id: string; wordIdx: number }[] = [
-      { id: 'liquidez',      wordIdx: 6  },
-      { id: 'transparencia', wordIdx: 26 },
-      { id: 'agilidade',     wordIdx: 29 },
-    ]
-    underlineCfg.forEach(({ id, wordIdx }) => {
+    // SVG wave underline strokes — draw smoothly under key words as scroll reaches them
+    const underlineIds = ['liquidez', 'expertise', 'agilidade']
+    underlineIds.forEach(id => {
       const el = pathRefs.current[id]
       if (!el) return
-      const len = pathLens.current[id] || PATH_LEN
-      const startPos = (wordIdx / N) * spread + wordDur * 0.6
-      tl.to(el,
-        { strokeDashoffset: 0, ease: 'power3.out', duration: 12 },
-        startPos
+      let lastIdx = 0
+      FILL_WORDS.forEach((item, idx) => {
+        if (item.hl === id) lastIdx = idx
+      })
+      const startPos = (lastIdx / N) * 100
+      tl.to(
+        el,
+        { strokeDashoffset: 0, ease: 'power2.out', duration: 16 },
+        startPos * 0.88
       )
     })
 
@@ -269,11 +278,11 @@ function ScrollFillSection() {
   return (
     <section
       ref={containerRef}
-      className="w-full bg-background py-24 md:py-36 px-6 md:px-[64px] flex items-center justify-center"
+      className="w-full bg-background py-24 md:py-36 px-6 md:px-[64px] flex items-center justify-center overflow-hidden"
     >
-      <div className="max-w-[840px] mx-auto text-center">
+      <div className="max-w-[1040px] mx-auto text-center px-4 sm:px-8 py-6">
         <p
-          className="text-[clamp(22px,3.3vw,46px)] font-normal leading-[1.55] tracking-tight text-center"
+          className="text-[clamp(28px,4.2vw,56px)] font-normal leading-[1.4] tracking-tight text-center"
           style={{
             fontFamily: 'Inter Tight, Inter, sans-serif',
             textWrap: 'balance',
@@ -294,12 +303,12 @@ function ScrollFillSection() {
               </span>
             )
 
-            // Wrap last word of a highlight group with the SVG underline
+            // Wrap last word of a highlight group with the SVG wave underline
             if (isHighlightEnd && token.hl) {
-              const cfg = UNDERLINE_CFG[token.hl]
+              const cfg = UNDERLINE_CFG[token.hl] || { color: '#c9a86a' }
               const L = 300
               return (
-                <span key={`hl-${i}`} className="relative inline">
+                <span key={`hl-${i}`} className="relative inline-block">
                   {wordSpan}
                   <svg
                     aria-hidden
@@ -308,7 +317,7 @@ function ScrollFillSection() {
                     style={{
                       position: 'absolute',
                       left: '-4px',
-                      bottom: '-9px',
+                      bottom: '-8px',
                       width: 'calc(100% + 8px)',
                       height: '14px',
                       pointerEvents: 'none',
@@ -317,10 +326,10 @@ function ScrollFillSection() {
                   >
                     <path
                       ref={el => { pathRefs.current[token.hl!] = el }}
-                      d={`M3,12 Q${L*0.2},4 ${L*0.5},12 Q${L*0.8},20 ${L-3},12`}
+                      d={`M4,10 Q${L * 0.25},3 ${L * 0.5},10 Q${L * 0.75},17 ${L - 4},10`}
                       fill="none"
                       stroke={cfg.color}
-                      strokeWidth="2.6"
+                      strokeWidth="2.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -589,9 +598,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: Crown,
-      badgeBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
-      hoverColor: 'group-hover:text-blue-600',
-      btnHover: 'group-hover:bg-blue-600',
+      badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
+      hoverColor: 'group-hover:text-[#c9a86a]',
+      btnHover: 'group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
     },
     {
       id: 2,
@@ -603,9 +612,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: FileCheck,
-      badgeBg: 'bg-[#fbbf24]/20 text-[#b45309] group-hover:bg-[#fbbf24] group-hover:text-slate-950',
-      hoverColor: 'group-hover:text-[#b45309]',
-      btnHover: 'group-hover:bg-[#fbbf24]',
+      badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
+      hoverColor: 'group-hover:text-[#171717]',
+      btnHover: 'group-hover:bg-[#171717] group-hover:text-white',
     },
     {
       id: 3,
@@ -617,9 +626,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: Cpu,
-      badgeBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
-      hoverColor: 'group-hover:text-blue-600',
-      btnHover: 'group-hover:bg-blue-600',
+      badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
+      hoverColor: 'group-hover:text-[#c9a86a]',
+      btnHover: 'group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
     },
     {
       id: 4,
@@ -631,9 +640,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: Lock,
-      badgeBg: 'bg-[#fbbf24]/20 text-[#b45309] group-hover:bg-[#fbbf24] group-hover:text-slate-950',
-      hoverColor: 'group-hover:text-[#b45309]',
-      btnHover: 'group-hover:bg-[#fbbf24]',
+      badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
+      hoverColor: 'group-hover:text-[#171717]',
+      btnHover: 'group-hover:bg-[#171717] group-hover:text-white',
     },
     {
       id: 5,
@@ -645,9 +654,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: Banknote,
-      badgeBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
-      hoverColor: 'group-hover:text-blue-600',
-      btnHover: 'group-hover:bg-blue-600',
+      badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
+      hoverColor: 'group-hover:text-[#c9a86a]',
+      btnHover: 'group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
     },
     {
       id: 6,
@@ -659,9 +668,9 @@ function ValoresCorporativosSection() {
         </>
       ),
       icon: Scale,
-      badgeBg: 'bg-[#fbbf24]/20 text-[#b45309] group-hover:bg-[#fbbf24] group-hover:text-slate-950',
-      hoverColor: 'group-hover:text-[#b45309]',
-      btnHover: 'group-hover:bg-[#fbbf24]',
+      badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
+      hoverColor: 'group-hover:text-[#171717]',
+      btnHover: 'group-hover:bg-[#171717] group-hover:text-white',
     },
   ]
 
@@ -705,15 +714,20 @@ function ValoresCorporativosSection() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-14 gap-6">
           <div className="max-w-2xl">
-            <h2
+            <Copy
+              as="h2"
               className="text-[32px] sm:text-[42px] md:text-[52px] font-normal leading-[1.15] tracking-tight text-slate-950"
               style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
             >
               Valores Corporativos
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 font-normal leading-relaxed">
+            </Copy>
+            <Copy
+              as="p"
+              className="mt-4 text-base sm:text-lg text-slate-600 font-normal leading-relaxed"
+              delay={0.1}
+            >
               Diretrizes e pilares fundamentais que norteiam nossas <strong className="font-semibold text-slate-900">soluções financeiras</strong> e a <strong className="font-semibold text-slate-900">gestão de ativos judiciais</strong>.
-            </p>
+            </Copy>
           </div>
 
           {/* Nav Buttons */}
@@ -769,13 +783,13 @@ function ValoresCorporativosSection() {
                   className="min-w-0"
                 >
                   <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    initial={{ scale: 0.88, opacity: 0, y: 32 }}
+                    whileInView={{ scale: 1, opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
                     transition={{
-                      duration: 0.65,
-                      delay: index * 0.1,
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: 0.55,
+                      delay: index * 0.08,
+                      ease: [0.25, 1, 0.5, 1],
                     }}
                     whileHover={{
                       y: -6,
@@ -832,7 +846,7 @@ function ValoresCorporativosSection() {
               aria-label={`Ir para o slide ${idx + 1}`}
               className={`h-2 rounded-full transition-all duration-300 focus:outline-none cursor-pointer ${
                 currentIndex === idx
-                  ? 'w-8 bg-blue-600'
+                  ? 'w-8 bg-[#c9a86a]'
                   : 'w-2 bg-slate-300 hover:bg-slate-400'
               }`}
             />
@@ -843,12 +857,12 @@ function ValoresCorporativosSection() {
         <div className="flex justify-center mt-10">
           <a
             href="#contato"
-            className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#2563eb] text-white"
+            className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355]"
           >
             <span className="relative z-10 transition-all duration-500 font-semibold">
               Falar com um especialista
             </span>
-            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-white text-blue-600 rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
               <ArrowUpRight size={16} />
             </div>
           </a>
@@ -889,9 +903,9 @@ function ServicosSection() {
         </>
       ),
       icon: FileCheck,
-      badgeBg: 'bg-blue-50 text-blue-600',
-      hoverColor: 'group-hover:text-blue-600',
-      btnHover: 'group-hover:bg-blue-600',
+      badgeBg: 'bg-[#c9a86a]/15 text-[#967434]',
+      hoverColor: 'group-hover:text-[#c9a86a]',
+      btnHover: 'group-hover:bg-[#c9a86a]',
     },
     {
       id: 2,
@@ -906,9 +920,9 @@ function ServicosSection() {
         </>
       ),
       icon: Handshake,
-      badgeBg: 'bg-amber-50 text-amber-600',
-      hoverColor: 'group-hover:text-amber-600',
-      btnHover: 'group-hover:bg-amber-500',
+      badgeBg: 'bg-slate-100 text-slate-800',
+      hoverColor: 'group-hover:text-[#171717]',
+      btnHover: 'group-hover:bg-[#171717]',
     },
     {
       id: 3,
@@ -919,9 +933,9 @@ function ServicosSection() {
         </>
       ),
       icon: BadgeCheck,
-      badgeBg: 'bg-blue-50 text-blue-600',
-      hoverColor: 'group-hover:text-blue-600',
-      btnHover: 'group-hover:bg-blue-600',
+      badgeBg: 'bg-[#c9a86a]/15 text-[#967434]',
+      hoverColor: 'group-hover:text-[#c9a86a]',
+      btnHover: 'group-hover:bg-[#c9a86a]',
     },
   ]
 
@@ -943,15 +957,20 @@ function ServicosSection() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 md:mb-14 gap-6">
           <div className="max-w-2xl">
-            <h2
+            <Copy
+              as="h2"
               className="text-[32px] sm:text-[42px] md:text-[52px] font-normal leading-[1.15] tracking-tight text-slate-950"
               style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
             >
               Serviços
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 font-normal leading-relaxed">
+            </Copy>
+            <Copy
+              as="p"
+              className="mt-4 text-base sm:text-lg text-slate-600 font-normal leading-relaxed"
+              delay={0.1}
+            >
               Soluções financeiras e jurídicas estruturadas para <strong className="font-semibold text-slate-900">acelerar resultados</strong> e <strong className="font-semibold text-slate-900">maximizar o valor de ativos processuais</strong>.
-            </p>
+            </Copy>
           </div>
 
           {/* Nav Buttons */}
@@ -1003,13 +1022,13 @@ function ServicosSection() {
                   className="min-w-0"
                 >
                   <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    initial={{ scale: 0.88, opacity: 0, y: 32 }}
+                    whileInView={{ scale: 1, opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
                     transition={{
-                      duration: 0.65,
-                      delay: index * 0.1,
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: 0.55,
+                      delay: index * 0.08,
+                      ease: [0.25, 1, 0.5, 1],
                     }}
                     whileHover={{
                       y: -6,
@@ -1066,7 +1085,7 @@ function ServicosSection() {
               aria-label={`Ir para o slide ${idx + 1}`}
               className={`h-2 rounded-full transition-all duration-300 focus:outline-none cursor-pointer ${
                 currentIndex === idx
-                  ? 'w-8 bg-blue-600'
+                  ? 'w-8 bg-[#c9a86a]'
                   : 'w-2 bg-slate-300 hover:bg-slate-400'
               }`}
             />
@@ -1075,25 +1094,74 @@ function ServicosSection() {
 
         {/* CTA Button */}
         <div className="flex justify-center mt-10">
-          <button className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-slate-950">
+          <a
+            href="#contato"
+            className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355]"
+          >
             <span className="relative z-10 transition-all duration-500 font-semibold">
               Solicite uma proposta
             </span>
-            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-slate-950 text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+            <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
               <ArrowUpRight size={16} />
             </div>
-          </button>
+          </a>
         </div>
-
       </div>
     </section>
   )
 }
 
+// --- REAL GOOGLE REVIEWS / TESTIMONIALS ---
+const HERO_TESTIMONIALS = [
+  {
+    id: 1,
+    author: 'Thàles Maciel',
+    badge: 'Local Guide',
+    date: 'Há 3 semanas',
+    highlight: 'Atendimento ágil,',
+    quote: 'para mim o melhor deságio do mercado e pagamento rápido também. Com certeza voltarei a fazer negócios.',
+  },
+  {
+    id: 2,
+    author: 'Hayne Sandrine',
+    badge: 'Cliente Yuve',
+    date: 'Há 2 meses',
+    highlight: 'Atendimento eficiente e excelente',
+    quote: 'realizado pelo Felipe. Negociação rápida e sem burocracia. Recomendamos!',
+  },
+  {
+    id: 3,
+    author: 'Isabely Cristine',
+    badge: 'Cliente RPV',
+    date: 'Há 6 meses',
+    highlight: 'Super recomendo,',
+    quote: 'vendi meu RPV e em menos de 3h já caiu no Pix. Proposta justa e equipe nota mil!',
+  },
+]
+
 // --- MAIN PAGE COMPONENT ---
 
 function IndexComponent() {
   const logoLetters = 'Yuve'.split('')
+  const [testimonialIndex, setTestimonialIndex] = useState(0)
+  const testimonialCardRef = useRef<HTMLDivElement>(null)
+  const isTestimonialInView = useInView(testimonialCardRef, { once: true, amount: 0.2 })
+
+  useEffect(() => {
+    if (!isTestimonialInView) return
+
+    let intervalTimer: NodeJS.Timeout
+    const startDelay = setTimeout(() => {
+      intervalTimer = setInterval(() => {
+        setTestimonialIndex((prev) => (prev + 1) % HERO_TESTIMONIALS.length)
+      }, 4000)
+    }, 3000)
+
+    return () => {
+      clearTimeout(startDelay)
+      if (intervalTimer) clearInterval(intervalTimer)
+    }
+  }, [isTestimonialInView])
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
@@ -1124,7 +1192,7 @@ function IndexComponent() {
         src={yuveLogo}
         alt="Yuve Logo"
         className="h-12 w-auto object-contain"
-        style={{ filter: 'brightness(0) saturate(100%) invert(29%) sepia(98%) saturate(1500%) hue-rotate(208deg) brightness(95%) contrast(105%)' }}
+        style={{ filter: 'brightness(0)' }}
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -1141,7 +1209,7 @@ function IndexComponent() {
               src={yuveLogo}
               alt="Yuve Logo"
               className="h-[36px] w-auto object-contain"
-              style={{ filter: 'brightness(0) saturate(100%) invert(29%) sepia(98%) saturate(1500%) hue-rotate(208deg) brightness(95%) contrast(105%)' }}
+              style={{ filter: 'brightness(0)' }}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ duration: 0.5, ease: 'backOut' }}
@@ -1161,7 +1229,7 @@ function IndexComponent() {
             className="inline-flex items-center gap-[8px] p-[2px_8px_2px_2px] rounded-[7px] bg-[rgba(192,192,192,0.17)] text-foreground text-[11px] md:text-[12px] font-medium"
           >
             <div className="w-[22px] h-[18px] bg-white rounded-[4px] flex items-center justify-center">
-              <Scale size={12} className="text-slate-900" />
+              <Scale size={12} className="text-[#c9a86a]" />
             </div>
             <span>Soluções em Antecipação de Créditos Judiciais</span>
           </motion.div>
@@ -1170,20 +1238,15 @@ function IndexComponent() {
           <h1 className="max-w-[1050px] mt-1.5 md:mt-2 text-[34px] sm:text-[44px] md:text-[54px] lg:text-[58px] font-medium leading-[1.05] tracking-[-0.035em] text-foreground mx-auto">
             <div>
               <AnimatedWords
-                text="Transforme créditos judiciais"
+                text="Yuve Finance: Capital em movimento,"
                 delayStart={1.7}
                 stagger={0.05}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <div>
               <AnimatedWords
-                text="em caixa"
+                text="negócios em evolução"
                 delayStart={1.95}
-                stagger={0.05}
-              />
-              <AnimatedWords
-                text="imediato para seu negócio"
-                delayStart={2.1}
                 stagger={0.05}
               />
             </div>
@@ -1204,57 +1267,59 @@ function IndexComponent() {
 
           {/* CTA Row */}
           <div className="mt-2.5 md:mt-3 flex flex-wrap items-center justify-center gap-3">
-            <motion.button
+            <motion.a
+              href="#contato"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 2.7 }}
-              className="rounded-full bg-white px-5 py-2.5 text-[13px] md:text-[14px] font-medium transition-all cursor-pointer hero-solicite-btn"
+              className="rounded-full bg-[#171717] text-white hover:bg-black px-5 py-2.5 text-[13px] md:text-[14px] font-medium transition-all cursor-pointer flex items-center justify-center"
             >
               Solicite uma proposta
-            </motion.button>
-            <motion.button
+            </motion.a>
+            <motion.a
+              href="#contato"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 2.82 }}
-              className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-black"
+              className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355] hero-solicite-btn"
             >
               <span className="relative z-10 transition-all duration-500 font-semibold">
                 Quero saber mais
               </span>
-              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-slate-950 text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
                 <ArrowUpRight size={16} />
               </div>
-            </motion.button>
+            </motion.a>
           </div>
         </section>
 
         {/* 3) SHOWCASE CARD */}
         <motion.section
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.25, 1, 0.5, 1], delay: 3.0 }}
+          initial={{ scale: 0.2, opacity: 0, y: 30 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
           className="flex-1 min-h-0 mesh-showcase my-1 md:my-2 rounded-[20px] md:rounded-[24px] overflow-hidden p-3 md:p-[16px] flex flex-col justify-between"
         >
           <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
             {/* LEFT INNER CARD */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut', delay: 3.2 }}
+              initial={{ scale: 0.2, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
               className="relative flex-1 min-h-0 rounded-[16px] bg-white text-[#111114] flex flex-col justify-between p-4 md:p-[20px] overflow-hidden"
             >
-              {/* Text content from 1 prompt ago - do not touch */}
+              {/* Text content */}
               <div className="relative z-10 flex-1 flex flex-col justify-between max-w-[250px] md:max-w-[290px] h-full pointer-events-none">
                 <div>
                   <motion.div
-                    initial={{ scale: 2.4, opacity: 0.2 }}
-                    animate={{ scale: 1, opacity: 1 }}
+                    initial={{ scale: 0.2, opacity: 0, y: 10 }}
+                    animate={{ scale: 1, opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.7,
-                      ease: [0.25, 1, 0.5, 1],
-                      delay: 3.45,
+                      duration: 0.6,
+                      ease: [0.16, 1, 0.3, 1],
+                      delay: 0.75,
                     }}
-                    className="w-[72px] h-[20px] rounded-[4px] bg-[#0F172A] text-white text-[10px] font-semibold flex items-center justify-center uppercase tracking-wider mb-1.5"
+                    className="w-[72px] h-[20px] rounded-[4px] bg-[#171717] text-[#c9a86a] text-[10px] font-semibold flex items-center justify-center uppercase tracking-wider mb-1.5"
                   >
                     Yuve B2B
                   </motion.div>
@@ -1262,49 +1327,60 @@ function IndexComponent() {
                     <div>
                       <AnimatedWords
                         text="Antecipação de"
-                        delayStart={3.6}
-                        stagger={0.06}
+                        delayStart={0.8}
+                        stagger={0.05}
                       />
                     </div>
                     <div>
                       <AnimatedWords
                         text="Créditos Judiciais"
-                        className="text-blue-600 font-medium"
-                        delayStart={3.75}
-                        stagger={0.06}
+                        className="text-[#c9a86a] font-medium"
+                        delayStart={0.9}
+                        stagger={0.05}
                       />
                     </div>
                   </h2>
                 </div>
 
-                <div className="mt-auto pt-2 max-w-[180px] md:max-w-[200px]">
+                <motion.div
+                  initial={{ scale: 0.2, opacity: 0, y: 10 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.95 }}
+                  className="mt-auto pt-2 max-w-[180px] md:max-w-[200px]"
+                >
                   <p className="text-[12px] md:text-[13px] font-normal leading-[1.35] text-[#111114]/85">
                     Transformamos honorários e precatórios em caixa disponível para seu escritório em menos de 24h.
                   </p>
-                </div>
+                </motion.div>
               </div>
 
-              {/* Uncropped image using object-contain to prevent any cropping */}
+              {/* Uncropped image with smooth scale entry */}
               <motion.img
                 src={pessoasImg}
                 alt="Equipe Yuve"
-                initial={{ opacity: 0, scale: 1 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 3.5 }}
+                initial={{ scale: 0.2, opacity: 0, y: 15 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.95 }}
                 className="absolute right-0 bottom-0 top-0 h-full w-auto max-w-[55%] md:max-w-[60%] object-contain object-right-bottom pointer-events-none"
               />
             </motion.div>
 
             {/* RIGHT INNER CARD */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut', delay: 3.3 }}
+              ref={testimonialCardRef}
+              initial={{ scale: 0.2, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.72 }}
               className="relative flex-1 min-h-0 rounded-[16px] bg-white p-4 md:p-[18px] text-foreground flex flex-col justify-between overflow-hidden"
             >
               <div>
                 {/* Top row */}
-                <div className="flex items-start justify-between gap-3">
+                <motion.div
+                  initial={{ scale: 0.2, opacity: 0, y: 10 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.85 }}
+                  className="flex items-start justify-between gap-3"
+                >
                   <div className="flex items-center gap-2">
                     <img
                       src={frame207}
@@ -1316,71 +1392,92 @@ function IndexComponent() {
                     </span>
                   </div>
                   {/* Pagination indicator */}
-                  <div className="flex flex-col gap-[3px]">
-                    <div className="w-[24px] h-[3px] rounded-[3px] bg-[#131318]" />
-                    <div className="w-[12px] h-[3px] rounded-[3px] bg-[#DCDCDC]" />
+                  <div className="flex items-center gap-1.5 pt-1">
+                    {HERO_TESTIMONIALS.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setTestimonialIndex(i)}
+                        aria-label={`Ver depoimento ${i + 1}`}
+                        className={`h-[3.5px] rounded-full transition-all duration-500 cursor-pointer ${
+                          testimonialIndex === i
+                            ? 'w-6 bg-[#131318]'
+                            : 'w-2 bg-[#DCDCDC] hover:bg-slate-400'
+                        }`}
+                      />
+                    ))}
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Date */}
-                <p className="mt-[16px] md:mt-[20px] text-[11px] text-muted-foreground">
-                  02 Fev, 2026
-                </p>
+                {/* Animated Testimonial Content with Smooth Blur Transition */}
+                <motion.div
+                  initial={{ scale: 0.2, opacity: 0, y: 10 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.9 }}
+                  className="relative min-h-[140px] md:min-h-[155px] flex flex-col justify-center"
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={HERO_TESTIMONIALS[testimonialIndex].id}
+                      initial={{ opacity: 0, y: 8, filter: 'blur(8px)' }}
+                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, y: -8, filter: 'blur(8px)' }}
+                      transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
+                      className="w-full"
+                    >
+                      {/* Author & Date */}
+                      <p className="mt-[10px] md:mt-[14px] text-[11px] text-muted-foreground flex items-center gap-2">
+                        <strong className="font-semibold text-slate-900">
+                          {HERO_TESTIMONIALS[testimonialIndex].author}
+                        </strong>
+                        <span className="text-slate-300">•</span>
+                        <span>{HERO_TESTIMONIALS[testimonialIndex].date}</span>
+                      </p>
 
-                {/* Quote */}
-                <blockquote className="mt-[4px] max-w-[430px] text-[21px] md:text-[25px] font-medium leading-[1.22] tracking-tight">
-                  <AnimatedWords
-                    text="Obtivemos 100% de liquidez"
-                    className="text-foreground"
-                    delayStart={3.6}
-                    stagger={0.05}
-                  />{' '}
-                  <AnimatedWords
-                    text="nos precatórios dos clientes com pagamento rápido e total segurança."
-                    className="text-muted-foreground"
-                    delayStart={3.75}
-                    stagger={0.04}
-                  />
-                </blockquote>
+                      {/* Quote */}
+                      <blockquote className="mt-[6px] max-w-[500px] text-[25px] sm:text-[29px] md:text-[33px] lg:text-[36px] font-medium leading-[1.16] tracking-tight">
+                        <span className="text-foreground">
+                          {HERO_TESTIMONIALS[testimonialIndex].highlight}
+                        </span>{' '}
+                        <span className="text-muted-foreground font-normal">
+                          {HERO_TESTIMONIALS[testimonialIndex].quote}
+                        </span>
+                      </blockquote>
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
               </div>
 
               {/* Bottom row */}
-              <div className="mt-4 flex items-center justify-end">
-
-                {/* 5 Stars (4 full + 1 half) */}
+              <motion.div
+                initial={{ scale: 0.2, opacity: 0, y: 10 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.95 }}
+                className="mt-2 flex items-center justify-end"
+              >
+                {/* 5 Full Gold Stars */}
                 <div className="flex items-center gap-1">
-                  <svg width="0" height="0" className="absolute">
-                    <defs>
-                      <linearGradient id="half-star">
-                        <stop offset="50%" stopColor="currentColor" />
-                        <stop offset="50%" stopColor="rgba(0, 0, 0, 0.15)" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  {[...Array(4)].map((_, i) => (
+                  {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}
-                      className="star w-3.5 h-3.5"
+                      className="star w-3.5 h-3.5 text-[#c9a86a]"
                       viewBox="0 0 24 24"
                       fill="currentColor"
                     >
                       <path d="M12 2.5l2.95 6.2 6.8.78-5.05 4.66 1.4 6.66L12 17.6l-6.1 3.2 1.4-6.66L2.25 9.48l6.8-.78L12 2.5z" />
                     </svg>
                   ))}
-                  <svg
-                    className="star w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="url(#half-star)"
-                  >
-                    <path d="M12 2.5l2.95 6.2 6.8.78-5.05 4.66 1.4 6.66L12 17.6l-6.1 3.2 1.4-6.66L2.25 9.48l6.8-.78L12 2.5z" />
-                  </svg>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
 
           {/* TRUSTED-BY ROW (LEGAL & FINANCIAL NICHE) */}
-          <div className="shrink-0 mt-[12px] md:mt-[14px] px-1 text-white flex flex-col md:flex-row items-center justify-between gap-3 overflow-hidden">
+          <motion.div
+            initial={{ scale: 0.2, opacity: 0, y: 15 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 1.05 }}
+            className="shrink-0 mt-[12px] md:mt-[14px] px-1 text-white flex flex-col md:flex-row items-center justify-between gap-3 overflow-hidden"
+          >
             <p className="max-w-md text-[11px] leading-[1.35] text-white/75 shrink-0">
               Confiado por grandes escritórios de advocacia, fundos (FIDC)
               <br />
@@ -1404,7 +1501,7 @@ function IndexComponent() {
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         </motion.section>
       </div>
     </div>
@@ -1417,50 +1514,48 @@ function IndexComponent() {
 
 
         {/* Headline */}
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-          className="text-center text-[34px] sm:text-[44px] md:text-[54px] lg:text-[60px] font-normal leading-[1.12] tracking-tight text-foreground max-w-[980px] mb-16 md:mb-20"
+        <h2
+          className="text-center text-[34px] sm:text-[44px] md:text-[54px] lg:text-[60px] font-normal leading-[1.12] tracking-tight text-foreground max-w-[1140px] mx-auto mb-16 md:mb-20"
           style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
         >
-          <span className="block">Uma parceira de precatórios</span>
-          <span className="block mt-1 sm:mt-2">
+          <Copy delay={0.05}>
+            Uma parceira de precatórios
+          </Copy>
+          <Copy delay={0.12} className="mt-1 sm:mt-2">
             dedicada a construir{' '}
-            <span className="inline-flex items-center justify-center w-8 h-8 md:w-11 md:h-11 rounded-full bg-blue-600 text-white align-middle mx-1.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 md:w-11 md:h-11 rounded-full bg-[#171717] text-[#c9a86a] align-middle mx-1.5">
               <Clock className="w-4 h-4 md:w-5.5 md:h-5.5" />
             </span>{' '}
-            soluções
-          </span>
-          <span className="block mt-1 sm:mt-2 text-zinc-400 font-light">
+            <span className="inline-block whitespace-nowrap">soluções rápidas</span>
+          </Copy>
+          <Copy delay={0.18} className="mt-1 sm:mt-2 text-zinc-400 font-light">
             e{' '}
-            <span className="inline-flex items-center justify-center w-8 h-8 md:w-11 md:h-11 rounded-full bg-[#fbbf24] text-black align-middle mx-1.5 font-normal">
+            <span className="inline-flex items-center justify-center w-8 h-8 md:w-11 md:h-11 rounded-full bg-[#c9a86a] text-[#0b0b0c] align-middle mx-1.5 font-normal">
               <Zap className="w-4 h-4 md:w-5.5 md:h-5.5 fill-current" />
             </span>{' '}
-            mais eficientes
-          </span>
-        </motion.h2>
+            <span className="inline-block whitespace-nowrap">mais eficientes</span>
+          </Copy>
+        </h2>
 
         {/* 3-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full items-stretch">
 
-          {/* CARD 1: Blue Card with Image & Bottom Overlay Card */}
+          {/* CARD 1: Dark Luxury Card with Image & Bottom Overlay Card */}
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-            className="relative rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#0047ff] to-[#002aa8] p-6 md:p-8 flex flex-col justify-between overflow-hidden min-h-[460px]"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
+            className="relative rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#1c1c1f] via-[#121214] to-[#0b0b0c] border border-white/10 p-6 md:p-8 flex flex-col justify-between overflow-hidden min-h-[460px]"
           >
-            {/* Top header row inside blue card */}
+            {/* Top header row inside dark card */}
             <div className="relative z-10 flex items-center justify-between">
               <img
                 src={yuveLogo}
                 alt="Yuve Logo"
                 className="h-[28px] w-auto object-contain brightness-0 invert"
               />
-              <div className="w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-full bg-[#c9a86a] text-[#0b0b0c] flex items-center justify-center font-semibold">
                 <BarChart3 className="w-4.5 h-4.5" />
               </div>
             </div>
@@ -1469,11 +1564,11 @@ function IndexComponent() {
             <img
               src={pessoasImg}
               alt="Equipe Yuve"
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-85 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none"
             />
 
             {/* Subtle Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/40 pointer-events-none" />
 
             {/* Bottom White Overlay Card */}
             <div className="relative z-10 rounded-[22px] bg-white p-6 md:p-7 text-slate-950 mt-auto">
@@ -1488,25 +1583,100 @@ function IndexComponent() {
 
           {/* CARD 2: Center Light Gray Card */}
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
             className="relative overflow-hidden rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#f8f8fb] via-[#f4f4f6] to-[#eaeaea] p-7 md:p-9 flex flex-col justify-between min-h-[460px]"
           >
-            {/* Refined low-opacity background watermark icon */}
-            <TrendingUp className="absolute -right-3 -top-3 w-36 h-36 text-slate-900/[0.035] pointer-events-none stroke-[1] -rotate-6" />
+            {/* Yuve Logo Box Low-Opacity Watermark in Right Center */}
+            <img
+              src={yuveLogo}
+              alt=""
+              className="absolute right-[-10px] md:right-[-16px] top-1/2 -translate-y-1/2 w-48 md:w-56 h-auto pointer-events-none opacity-[0.06] select-none"
+            />
 
             <div className="relative z-10">
-              <div className="text-[13px] md:text-[14px] font-medium text-slate-500">
+              <div className="text-[13px] md:text-[14px] font-medium text-slate-900">
                 Compromisso com liquidez
               </div>
-              <div className="text-[52px] md:text-[64px] font-medium tracking-tight text-slate-950 leading-none mt-2">
+              <div className="text-[48px] md:text-[56px] font-medium tracking-tight text-slate-950 leading-none mt-1.5">
                 <AnimatedNumber value={100} suffix="%" />
               </div>
             </div>
 
-            <div className="relative z-10 mt-8 pt-6 border-t border-slate-200/80">
+            {/* Animated Bank Transfer Mockup */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="relative z-10 my-3 md:my-4 rounded-[18px] bg-white/95 border border-[#c9a86a]/30 p-3.5 sm:p-4 shadow-[0_8px_24px_rgba(0,0,0,0.04)] backdrop-blur-sm overflow-hidden"
+            >
+              {/* Header row of transfer pill */}
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-5 h-5 rounded-full bg-[#171717] text-[#c9a86a] flex items-center justify-center shadow-xs">
+                    <Check className="w-3 h-3 stroke-[2.5]" />
+                  </div>
+                  <span className="text-[11px] font-semibold text-slate-900 tracking-tight">
+                    Transferência Pix Concluída
+                  </span>
+                </div>
+              </div>
+
+              {/* Transfer amount with gold accent */}
+              <div className="flex items-baseline justify-between mb-2.5">
+                <div className="text-[19px] sm:text-[21px] font-semibold text-slate-950 tracking-tight font-sans">
+                  R$ 485.000<span className="text-[13px] text-slate-500 font-normal">,00</span>
+                </div>
+                <span className="text-[10.5px] text-slate-400 font-normal">Hoje, 14:32</span>
+              </div>
+
+              {/* Animated Transfer Beam Path between Yuve & Client */}
+              <div className="relative py-1.5 px-2.5 rounded-xl bg-[#f4f4f6] flex items-center justify-between overflow-hidden">
+                {/* Animated glowing beam line traveling across to end and fading out */}
+                <motion.div
+                  animate={{
+                    left: ['-35%', '115%'],
+                    opacity: [0, 1, 1, 0],
+                  }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 2.2,
+                    ease: 'easeInOut',
+                    times: [0, 0.15, 0.85, 1],
+                    repeatDelay: 0.2,
+                  }}
+                  className="absolute top-0 bottom-0 w-28 bg-gradient-to-r from-transparent via-[#c9a86a]/45 to-transparent pointer-events-none"
+                />
+
+                {/* Sender */}
+                <div className="relative z-10 flex items-center gap-1.5">
+                  <div className="w-5 h-5 rounded-md bg-[#171717] text-[#c9a86a] flex items-center justify-center text-[9px] font-bold">
+                    Y
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-700">Yuve B2B</span>
+                </div>
+
+                {/* Arrow */}
+                <div className="relative z-10 flex items-center justify-center">
+                  <div className="w-5.5 h-5.5 rounded-full bg-white text-[#c9a86a] border border-[#c9a86a]/30 flex items-center justify-center shadow-xs">
+                    <ArrowUpRight className="w-3 h-3" />
+                  </div>
+                </div>
+
+                {/* Receiver */}
+                <div className="relative z-10 flex items-center gap-1.5">
+                  <div className="w-5 h-5 rounded-md bg-[#c9a86a] text-[#0b0b0c] flex items-center justify-center text-[9px] font-bold">
+                    P
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-700">Parceiro</span>
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="relative z-10 mt-2 pt-5 border-t border-slate-200/80">
               {/* Avatars */}
               <div className="flex items-center">
                 <img
@@ -1517,8 +1687,8 @@ function IndexComponent() {
               </div>
 
               {/* Quote text */}
-              <p className="mt-4 text-[13px] md:text-[14px] leading-relaxed text-slate-600 font-normal">
-                "Nossa visão em antecipação de precatórios nasceu para transformar recebíveis judiciais em caixa imediato com total transparência e segurança."
+              <p className="mt-4 text-[13px] md:text-[14px] leading-relaxed text-slate-900 font-medium">
+                R$ 54 Milhões de reais negociados em 2026
               </p>
             </div>
           </motion.div>
@@ -1526,37 +1696,40 @@ function IndexComponent() {
           {/* CARD 3: Right Column with 2 Stacked Cards */}
           <div className="flex flex-col gap-5 justify-between min-h-[460px]">
             
-            {/* Top Yellow Card */}
+            {/* Top Champagne Gold Card */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
-              className="relative overflow-hidden rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#fde047] via-[#fbbf24] to-[#f59e0b] p-7 md:p-8 flex-1 flex flex-col justify-between min-h-[260px]"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
+              className="relative overflow-hidden rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#dfc8a0] via-[#d1b488] to-[#c19f6a] p-7 md:p-8 flex-1 flex flex-col justify-between min-h-[260px]"
             >
               {/* Refined low-opacity background watermark icon */}
-              <Award className="absolute -right-3 -top-3 w-36 h-36 text-slate-950/[0.06] pointer-events-none stroke-[1] rotate-12" />
+              <Award className="absolute -right-3 -top-3 w-36 h-36 text-slate-950/[0.08] pointer-events-none stroke-[1] rotate-12" />
 
               <div className="relative z-10">
-                <div className="text-[13px] md:text-[14px] font-medium text-slate-900/75">
+                <div className="text-[13px] md:text-[14px] font-medium text-slate-900/80">
                   Expertise acumulada
                 </div>
-                <div className="text-[48px] md:text-[58px] font-medium tracking-tight text-slate-950 leading-none mt-2">
-                  <AnimatedNumber value={40} suffix="+ anos" />
+                <div className="text-[44px] md:text-[54px] font-medium tracking-tight text-slate-950 leading-none mt-2">
+                  <AnimatedNumber value={40} suffix=" anos" />
+                </div>
+                <div className="text-[17px] md:text-[20px] font-medium text-slate-900/90 tracking-tight mt-1.5">
+                  +7 anos de mercado
                 </div>
               </div>
 
-              <p className="relative z-10 mt-6 text-[13px] md:text-[14px] leading-relaxed text-slate-900/85 font-normal">
-                De experiência em finanças, auditoria e gestão eficiente de ativos judiciais no mercado brasileiro.
+              <p className="relative z-10 mt-6 text-[17px] sm:text-[19px] md:text-[22px] leading-[1.35] tracking-tight text-slate-950/90 font-normal">
+                De <strong className="font-bold text-slate-950">experiência em finanças</strong>, <strong className="font-bold text-slate-950">auditoria</strong> e <strong className="font-bold text-slate-950">gestão eficiente</strong> de ativos judiciais no mercado brasileiro.
               </p>
             </motion.div>
 
             {/* Bottom Dark Card */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.58 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.24 }}
               className="relative overflow-hidden rounded-[22px] md:rounded-[26px] bg-gradient-to-r from-[#09090b] via-[#18181b] to-[#09090b] p-6 md:p-7 flex items-center justify-between text-white"
             >
               {/* Refined low-opacity background watermark icon */}
@@ -1623,7 +1796,7 @@ function VantagensEstrategicasSection() {
         </>
       ),
       icon: Scale,
-      badgeBg: 'bg-blue-600 text-white',
+      badgeBg: 'bg-[#171717] text-[#c9a86a]',
       image: expertiseImg,
     },
     {
@@ -1635,7 +1808,7 @@ function VantagensEstrategicasSection() {
         </>
       ),
       icon: Cpu,
-      badgeBg: 'bg-[#fbbf24] text-slate-950',
+      badgeBg: 'bg-[#c9a86a] text-[#0b0b0c]',
       image: techAnalysisImg,
     },
     {
@@ -1647,7 +1820,7 @@ function VantagensEstrategicasSection() {
         </>
       ),
       icon: Layers,
-      badgeBg: 'bg-blue-600 text-white',
+      badgeBg: 'bg-[#171717] text-[#c9a86a]',
       image: scalableBusinessImg,
     },
   ]
@@ -1655,14 +1828,14 @@ function VantagensEstrategicasSection() {
   const bloco2 = [
     {
       id: 4,
-      title: 'Gestão de Riscos',
+      title: 'Liquidez Imediata',
       description: (
         <>
-          Assumimos <strong className="font-semibold text-slate-900">100% do risco processual</strong> e de inadimplência. Nossos parceiros recebem os valores acordados garantidos, transferindo o risco para <strong className="font-semibold text-slate-900">nossa estrutura</strong>.
+          Transformamos <strong className="font-semibold text-slate-900">créditos judiciais e precatórios</strong> em fluxo de caixa imediato. Liquidação ágil com <strong className="font-semibold text-slate-900">recursos disponíveis em até 24h</strong> e total transparência.
         </>
       ),
-      icon: ShieldCheck,
-      badgeBg: 'bg-[#fbbf24] text-slate-950',
+      icon: Banknote,
+      badgeBg: 'bg-[#c9a86a] text-[#0b0b0c]',
       image: riskManagementImg,
     },
     {
@@ -1674,7 +1847,7 @@ function VantagensEstrategicasSection() {
         </>
       ),
       icon: BadgeCheck,
-      badgeBg: 'bg-blue-600 text-white',
+      badgeBg: 'bg-[#171717] text-[#c9a86a]',
       image: complianceGovernanceImg,
     },
     {
@@ -1686,7 +1859,7 @@ function VantagensEstrategicasSection() {
         </>
       ),
       icon: Handshake,
-      badgeBg: 'bg-[#fbbf24] text-slate-950',
+      badgeBg: 'bg-[#c9a86a] text-[#0b0b0c]',
       image: operationalFlexibilityImg,
     },
   ]
@@ -1697,27 +1870,22 @@ function VantagensEstrategicasSection() {
         {/* Header Superior */}
         <div className="flex flex-col items-center text-center mb-14 md:mb-16">
           {/* Main Title */}
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <Copy
+            as="h2"
             className="text-[34px] sm:text-[46px] md:text-[54px] lg:text-[58px] font-normal leading-[1.08] tracking-[-0.03em] text-slate-950 max-w-[880px]"
             style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
           >
             Vantagens Estratégicas da Parceria com a Yuve
-          </motion.h2>
+          </Copy>
 
           {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+          <Copy
+            as="p"
             className="mt-4 text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-[640px]"
+            delay={0.1}
           >
             Conheça os <strong className="font-semibold text-slate-900">diferenciais estratégicos</strong> que tornam nossa plataforma a <strong className="font-semibold text-slate-900">parceira ideal</strong> para escritórios e empresas em <strong className="font-semibold text-slate-900">ativos judiciais</strong>.
-          </motion.p>
+          </Copy>
 
           {/* Pill CTA Button (Idêntico ao Hero) */}
           <motion.div
@@ -1727,14 +1895,17 @@ function VantagensEstrategicasSection() {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="mt-6"
           >
-            <button className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-black">
+            <a
+              href="#contato"
+              className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355]"
+            >
               <span className="relative z-10 transition-all duration-500 font-semibold">
                 Seja um Parceiro
               </span>
-              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-slate-950 text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
                 <ArrowUpRight size={16} />
               </div>
-            </button>
+            </a>
           </motion.div>
         </div>
 
@@ -1742,14 +1913,22 @@ function VantagensEstrategicasSection() {
         <div className="bg-[#f0f0f2] rounded-[24px] md:rounded-[28px] p-2.5 sm:p-3 flex flex-col gap-2.5 sm:gap-3">
           {/* LINHA 1: Primeiros 3 Cards */}
           <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch">
-            {bloco1.map((item) => {
+            {bloco1.map((item, index) => {
               const IconComp = item.icon
               const isActive = activeId1 === item.id
 
               return (
-                <div
+                <motion.div
                   key={item.id}
                   onMouseEnter={() => setActiveId1(item.id)}
+                  initial={{ scale: 0.98, opacity: 0, y: 20 }}
+                  whileInView={{ scale: 1, opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: index * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className={`bg-white rounded-[20px] md:rounded-[22px] p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 overflow-hidden cursor-pointer min-h-[290px] md:min-h-[310px] ${
                     isActive
                       ? 'md:flex-[1.7]'
@@ -1797,21 +1976,29 @@ function VantagensEstrategicasSection() {
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
 
           {/* LINHA 2: Segundos 3 Cards */}
           <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch">
-            {bloco2.map((item) => {
+            {bloco2.map((item, index) => {
               const IconComp = item.icon
               const isActive = activeId2 === item.id
 
               return (
-                <div
+                <motion.div
                   key={item.id}
                   onMouseEnter={() => setActiveId2(item.id)}
+                  initial={{ scale: 0.98, opacity: 0, y: 20 }}
+                  whileInView={{ scale: 1, opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: index * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className={`bg-white rounded-[20px] md:rounded-[22px] p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 overflow-hidden cursor-pointer min-h-[290px] md:min-h-[310px] ${
                     isActive
                       ? 'md:flex-[1.7]'
@@ -1859,7 +2046,7 @@ function VantagensEstrategicasSection() {
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
@@ -1875,10 +2062,10 @@ function AlgunsNumerosSection() {
   const stats = [
     {
       id: 1,
-      prefix: '+',
-      value: 10,
+      prefix: '',
+      value: 54,
       suffix: 'mi',
-      numberColor: 'text-blue-600',
+      numberColor: 'text-[#c9a86a]',
       title: null,
       description: (
         <>
@@ -1889,9 +2076,9 @@ function AlgunsNumerosSection() {
     {
       id: 2,
       prefix: '+',
-      value: 50,
+      value: 120,
       suffix: '',
-      numberColor: 'text-amber-500',
+      numberColor: 'text-slate-950',
       title: 'empresas e escritórios',
       description: (
         <>
@@ -1905,7 +2092,7 @@ function AlgunsNumerosSection() {
       value: 7,
       padZero: true,
       suffix: '',
-      numberColor: 'text-blue-600',
+      numberColor: 'text-[#c9a86a]',
       title: 'anos',
       description: (
         <>
@@ -1919,7 +2106,7 @@ function AlgunsNumerosSection() {
       value: 98.5,
       decimals: 1,
       suffix: '%',
-      numberColor: 'text-amber-500',
+      numberColor: 'text-slate-950',
       title: null,
       description: (
         <>
@@ -1930,9 +2117,9 @@ function AlgunsNumerosSection() {
     {
       id: 5,
       prefix: '',
-      value: 48,
+      value: 24,
       suffix: 'h',
-      numberColor: 'text-blue-600',
+      numberColor: 'text-[#c9a86a]',
       title: 'horas',
       description: (
         <>
@@ -1947,10 +2134,10 @@ function AlgunsNumerosSection() {
       <div className="max-w-[1240px] mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-16 md:mb-20"
         >
           <h2
@@ -1966,13 +2153,13 @@ function AlgunsNumerosSection() {
           {stats.map((stat, index) => (
             <motion.div
               key={stat.id}
-              initial={{ opacity: 0, y: 45 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
+              viewport={{ once: true, amount: 0.1 }}
               transition={{
-                duration: 0.8,
+                duration: 0.45,
                 ease: [0.16, 1, 0.3, 1],
-                delay: index * 0.12,
+                delay: index * 0.06,
               }}
               className={`flex flex-col items-center text-center pt-6 sm:pt-0 px-2 lg:px-4 ${
                 index > 0 ? 'lg:pl-6' : ''
@@ -2025,7 +2212,7 @@ function CriteriosElegibilidadeSection() {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
         subTextColor: 'text-slate-300',
-        checkBg: 'bg-[#fbbf24]/15 text-[#fbbf24]',
+        checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
         boldColor: 'text-white font-semibold',
       },
       image: expertiseImg,
@@ -2056,7 +2243,7 @@ function CriteriosElegibilidadeSection() {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
         subTextColor: 'text-slate-300',
-        checkBg: 'bg-blue-500/15 text-blue-400',
+        checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
         boldColor: 'text-white font-semibold',
       },
       image: scalableBusinessImg,
@@ -2087,7 +2274,7 @@ function CriteriosElegibilidadeSection() {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
         subTextColor: 'text-slate-300',
-        checkBg: 'bg-[#fbbf24]/15 text-[#fbbf24]',
+        checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
         boldColor: 'text-white font-semibold',
       },
       image: investmentFundImg,
@@ -2118,16 +2305,13 @@ function CriteriosElegibilidadeSection() {
       <div className="max-w-[1240px] mx-auto">
         {/* Header Superior */}
         <div className="flex flex-col items-center text-center mb-12 md:mb-14">
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7 }}
+          <Copy
+            as="h2"
             className="text-[32px] sm:text-[44px] md:text-[52px] lg:text-[56px] font-normal leading-[1.1] tracking-[-0.03em] text-slate-950 max-w-[850px]"
             style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
           >
             Critérios de Elegibilidade para Parcerias Estratégicas
-          </motion.h2>
+          </Copy>
 
           {/* Interactive Category Selector Tabs */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 bg-[#f0f0f2] rounded-full max-w-full">
@@ -2141,11 +2325,11 @@ function CriteriosElegibilidadeSection() {
                   onClick={() => setActiveTab(cat.id as any)}
                   className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#e2e4e9] text-slate-950'
+                      ? 'bg-[#171717] text-[#c9a86a]'
                       : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
                   }`}
                 >
-                  <TabIcon className={`w-4 h-4 ${isSelected ? 'text-slate-950' : 'text-slate-500'}`} />
+                  <TabIcon className={`w-4 h-4 ${isSelected ? 'text-[#c9a86a]' : 'text-slate-500'}`} />
                   <span>{cat.label}</span>
                 </button>
               )
@@ -2206,17 +2390,49 @@ function CriteriosElegibilidadeSection() {
               ))}
             </div>
 
-            {/* CTA Button (Amarelo Vibrante de Alto Contraste) */}
+            {/* CTA Button (Ouro Champanhe) */}
             <div>
-              <button className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-slate-950 shadow-md">
+              <a
+                href="#contato"
+                className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355] shadow-md"
+              >
                 <span className="relative z-10 transition-all duration-500 font-semibold">
                   Solicite uma proposta
                 </span>
-                <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-slate-950 text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+                <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
                   <ArrowUpRight size={16} />
                 </div>
-              </button>
+              </a>
             </div>
+          </div>
+        </motion.div>
+
+        {/* Footnote / Informative Note below the Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-20px' }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mt-6 flex flex-col md:flex-row items-center justify-between gap-4 px-6 py-4.5 rounded-2xl bg-[#f4f4f6] text-slate-600 text-[13.5px] sm:text-[14px]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-[#c9a86a]/15 text-[#967434] flex items-center justify-center shrink-0">
+              <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+            </div>
+            <p className="leading-snug text-slate-700">
+              <strong className="text-slate-950 font-semibold">Análise sob medida:</strong> Caso sua operação possua características específicas ou valores diferenciados, nossa equipe técnica realiza avaliações customizadas com diagnóstico ágil e confidencialidade garantida.
+            </p>
+          </div>
+          <div className="flex items-center gap-4 text-slate-500 shrink-0 text-xs sm:text-[13px] self-end md:self-center font-medium">
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#c9a86a]" />
+              Retorno em até 24h
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              100% Confidencial
+            </span>
           </div>
         </motion.div>
       </div>
@@ -2238,39 +2454,34 @@ function DocumentacaoParaQuemESection() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.5 }}
-            className="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#d97706] flex items-center justify-center mb-5"
+            className="w-12 h-12 rounded-2xl bg-[#c9a86a]/15 text-[#967434] flex items-center justify-center mb-5"
           >
             <FileCheck className="w-6 h-6 stroke-[1.75]" />
           </motion.div>
 
           {/* Title */}
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <Copy
+            as="h2"
             className="text-[32px] sm:text-[42px] md:text-[50px] font-normal leading-[1.12] tracking-tight text-slate-950 mb-4"
             style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
           >
             Documentação Necessária para Análise
-          </motion.h2>
+          </Copy>
 
           {/* Subtitle / Copy */}
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+          <Copy
+            as="p"
             className="text-base sm:text-lg text-slate-800 font-normal leading-relaxed max-w-[780px]"
+            delay={0.1}
           >
             <strong className="font-semibold text-slate-950">Documentação Jurídica:</strong> Contrato social atualizado da empresa, documentos pessoais dos sócios e certidão de nada consta tributário (ou nada consta positiva com efeitos negativos).
-          </motion.p>
+          </Copy>
 
           {/* Animated Down Arrow */}
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            className="mt-6 text-[#f59e0b]"
+            className="mt-6 text-[#c9a86a]"
           >
             <ChevronDown className="w-7 h-7 stroke-[2]" />
           </motion.div>
@@ -2278,16 +2489,13 @@ function DocumentacaoParaQuemESection() {
 
         {/* Divider Title: Para quem é */}
         <div className="text-center mb-10 md:mb-12">
-          <motion.h3
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.6 }}
+          <Copy
+            as="h3"
             className="text-[28px] sm:text-[36px] md:text-[42px] font-normal tracking-tight text-slate-950"
             style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
           >
             Para quem é:
-          </motion.h3>
+          </Copy>
         </div>
 
         {/* Moldura Cinza Fina sem Contorno / sem Bordas */}
@@ -2296,10 +2504,10 @@ function DocumentacaoParaQuemESection() {
             
             {/* Card 1: Advocacia */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.7, delay: 0.1 }}
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
               className="bg-white rounded-[20px] md:rounded-[22px] p-6 sm:p-8 flex flex-col justify-between overflow-hidden"
             >
               {/* Image Container */}
@@ -2319,10 +2527,10 @@ function DocumentacaoParaQuemESection() {
 
             {/* Card 2: Corporações */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.7, delay: 0.25 }}
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
               className="bg-white rounded-[20px] md:rounded-[22px] p-6 sm:p-8 flex flex-col justify-between overflow-hidden"
             >
               {/* Image Container */}
@@ -2351,14 +2559,17 @@ function DocumentacaoParaQuemESection() {
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.7 }}
           >
-            <button className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#fbbf24] text-slate-950">
+            <a
+              href="#contato"
+              className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355]"
+            >
               <span className="relative z-10 transition-all duration-500 font-semibold">
                 Solicite uma proposta
               </span>
-              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-slate-950 text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
+              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
                 <ArrowUpRight size={16} />
               </div>
-            </button>
+            </a>
           </motion.div>
         </div>
 
@@ -2391,15 +2602,20 @@ function FormularioSection() {
         
         {/* Header */}
         <div className="text-center mb-10 md:mb-12">
-          <h2
+          <Copy
+            as="h2"
             className="text-[30px] sm:text-[40px] md:text-[48px] font-normal leading-[1.15] tracking-tight text-slate-950"
             style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
           >
             Formulário para Simulação Gratuita
-          </h2>
-          <p className="mt-3 text-base sm:text-lg text-slate-600 font-normal leading-relaxed">
+          </Copy>
+          <Copy
+            as="p"
+            className="mt-3 text-base sm:text-lg text-slate-600 font-normal leading-relaxed"
+            delay={0.1}
+          >
             Preencha seus dados abaixo para receber sua simulação personalizada!
-          </p>
+          </Copy>
         </div>
 
         {submitted ? (
@@ -2408,7 +2624,7 @@ function FormularioSection() {
             animate={{ opacity: 1, scale: 1 }}
             className="bg-white rounded-[24px] p-8 md:p-12 text-center flex flex-col items-center justify-center my-6"
           >
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-6">
+            <div className="w-16 h-16 rounded-full bg-[#c9a86a]/15 text-[#967434] flex items-center justify-center mb-6">
               <Check className="w-8 h-8 stroke-[3]" />
             </div>
             <h3
@@ -2433,7 +2649,7 @@ function FormularioSection() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               <div>
                 <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                  Nome Completo <span className="text-[#0047ff]">*</span>
+                  Nome Completo <span className="text-[#c9a86a]">*</span>
                 </label>
                 <input
                   type="text"
@@ -2441,13 +2657,13 @@ function FormularioSection() {
                   placeholder="Seu nome completo"
                   value={formData.nome}
                   onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                  className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px]"
+                  className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
                 />
               </div>
 
               <div>
                 <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                  WhatsApp <span className="text-[#0047ff]">*</span>
+                  WhatsApp <span className="text-[#c9a86a]">*</span>
                 </label>
                 <input
                   type="tel"
@@ -2455,7 +2671,7 @@ function FormularioSection() {
                   placeholder="(11) 99999-9999"
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                  className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px]"
+                  className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
                 />
               </div>
             </div>
@@ -2463,7 +2679,7 @@ function FormularioSection() {
             {/* Field 2: E-mail */}
             <div>
               <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                E-mail <span className="text-[#0047ff]">*</span>
+                E-mail <span className="text-[#c9a86a]">*</span>
               </label>
               <input
                 type="email"
@@ -2471,21 +2687,21 @@ function FormularioSection() {
                 placeholder="seu@email.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px]"
+                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
               />
             </div>
 
             {/* Field 3: Tipo de pessoa */}
             <div>
               <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                Tipo de pessoa <span className="text-[#0047ff]">*</span>
+                Tipo de pessoa <span className="text-[#c9a86a]">*</span>
               </label>
               <div className="relative">
                 <select
                   required
                   value={formData.tipoPessoa}
                   onChange={(e) => setFormData({ ...formData, tipoPessoa: e.target.value })}
-                  className="w-full h-12 md:h-13 px-4 pr-10 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px] appearance-none cursor-pointer"
+                  className="w-full h-12 md:h-13 px-4 pr-10 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px] appearance-none cursor-pointer"
                 >
                   <option value="" disabled>Selecione o tipo</option>
                   <option value="fisica">Pessoa Física</option>
@@ -2499,7 +2715,7 @@ function FormularioSection() {
             {/* Field 4: Valor que receberá */}
             <div>
               <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                Valor que receberá (R$) <span className="text-[#0047ff]">*</span>
+                Valor que receberá (R$) <span className="text-[#c9a86a]">*</span>
               </label>
               <input
                 type="text"
@@ -2507,21 +2723,21 @@ function FormularioSection() {
                 placeholder="Ex: R$ 150.000,00"
                 value={formData.valor}
                 onChange={(e) => setFormData({ ...formData, valor: e.target.value })}
-                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px]"
+                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
               />
             </div>
 
             {/* Field 5: Último andamento do processo */}
             <div>
               <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                Último andamento do processo <span className="text-[#0047ff]">*</span>
+                Último andamento do processo <span className="text-[#c9a86a]">*</span>
               </label>
               <div className="relative">
                 <select
                   required
                   value={formData.andamento}
                   onChange={(e) => setFormData({ ...formData, andamento: e.target.value })}
-                  className="w-full h-12 md:h-13 px-4 pr-10 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px] appearance-none cursor-pointer"
+                  className="w-full h-12 md:h-13 px-4 pr-10 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px] appearance-none cursor-pointer"
                 >
                   <option value="" disabled>Selecione</option>
                   <option value="aguardando_pagamento">Aguardando Pagamento / Expedição</option>
@@ -2536,7 +2752,7 @@ function FormularioSection() {
             {/* Field 6: Número do Processo */}
             <div>
               <label className="text-[13.5px] sm:text-[14px] font-semibold text-slate-900 mb-2 block">
-                Número do Processo <span className="text-[#0047ff]">*</span>
+                Número do Processo <span className="text-[#c9a86a]">*</span>
               </label>
               <input
                 type="text"
@@ -2544,7 +2760,7 @@ function FormularioSection() {
                 placeholder="Ex: 00000-00.2020.4.03.6100 ou digite 0"
                 value={formData.numeroProcesso}
                 onChange={(e) => setFormData({ ...formData, numeroProcesso: e.target.value })}
-                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#0047ff] focus:ring-2 focus:ring-[#0047ff]/20 transition-all text-[14px] sm:text-[15px]"
+                className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
               />
               <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 mt-2 font-medium">
                 💡 Caso não saiba o número, inclua o número <strong className="font-semibold text-slate-900">0</strong>
@@ -2555,10 +2771,10 @@ function FormularioSection() {
             <div className="pt-3">
               <button
                 type="submit"
-                className="w-full h-13 md:h-14 rounded-full bg-[#fbbf24] text-slate-950 font-semibold text-base hover:bg-[#f59e0b] transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer group"
+                className="w-full h-13 md:h-14 rounded-full bg-[#c9a86a] text-[#0b0b0c] font-semibold text-base hover:bg-[#b89355] transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer group shadow-md"
               >
                 <span>Simular Minha Proposta</span>
-                <div className="w-9 h-9 rounded-full bg-slate-950 text-white flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
+                <div className="w-9 h-9 rounded-full bg-[#0b0b0c] text-[#c9a86a] flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
                   <ArrowUpRight size={18} />
                 </div>
               </button>
@@ -2572,16 +2788,16 @@ function FormularioSection() {
 }
 
 const footerCardParentVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.98 },
+  hidden: { opacity: 0, y: 20, scale: 0.98 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.7,
+      duration: 0.45,
       ease: [0.16, 1, 0.3, 1] as any,
       when: 'beforeChildren',
-      staggerChildren: 0.12,
+      staggerChildren: 0.05,
     },
   },
 }
@@ -2590,18 +2806,18 @@ const footerChildParentVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.04,
     },
   },
 }
 
 const footerChildVariants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 16 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.85,
+      duration: 0.4,
       ease: [0.16, 1, 0.3, 1] as any,
     },
   },
@@ -2616,15 +2832,15 @@ function FooterSection() {
         {/* ─── Deck do Rodapé ─── */}
         <div className="relative z-10 w-full flex flex-col lg:flex-row gap-6 text-slate-900 text-left mt-2">
           
-          {/* Card Esquerdo (Yuve Blue Slogan & Branding) */}
+          {/* Card Esquerdo (Dark Luxury Slogan & Branding) */}
           <motion.div 
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-100px' }}
             variants={footerCardParentVariants}
-            className="relative w-full lg:w-[34%] rounded-[32px] overflow-hidden bg-gradient-to-br from-[#0047ff] via-[#0035b8] to-[#00227b] px-8 py-10 md:p-12 flex flex-col justify-between min-h-[440px] text-white"
+            className="relative w-full lg:w-[34%] rounded-[32px] overflow-hidden bg-gradient-to-br from-[#171717] via-[#121214] to-[#0b0b0c] border border-white/10 px-8 py-10 md:p-12 flex flex-col justify-between min-h-[440px] text-white"
           >
-            <div className="absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.25),transparent_60%)] pointer-events-none" />
+            <div className="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_30%_30%,rgba(201,168,106,0.22),transparent_65%)] pointer-events-none" />
             
             {/* Logo */}
             <motion.div variants={footerChildParentVariants} className="relative z-10">
@@ -2638,7 +2854,7 @@ function FooterSection() {
             {/* Slogan */}
             <div className="relative z-10 mt-auto flex flex-col gap-6">
               <motion.h3 variants={footerChildVariants} className="text-[30px] sm:text-[36px] md:text-[40px] font-normal leading-[1.18] tracking-tight text-white max-w-[380px]" style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}>
-                Sua empresa com liquidez imediata, <span className="font-semibold text-white">powered by Yuve.</span>
+                Sua empresa com liquidez imediata, <span className="font-semibold text-[#c9a86a]">powered by Yuve.</span>
               </motion.h3>
             </div>
           </motion.div>
