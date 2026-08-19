@@ -278,7 +278,7 @@ function ScrollFillSection() {
   return (
     <section
       ref={containerRef}
-      className="w-full bg-background py-24 md:py-36 px-6 md:px-[64px] flex items-center justify-center overflow-hidden"
+      className="w-full bg-background py-12 md:py-20 px-6 md:px-[64px] flex items-center justify-center overflow-hidden"
     >
       <div className="max-w-[1040px] mx-auto text-center px-4 sm:px-8 py-6">
         <p
@@ -592,11 +592,7 @@ function ValoresCorporativosSection() {
       id: 1,
       category: 'Qualidade',
       title: 'Excelência Operacional',
-      description: (
-        <>
-          Mantemos os <strong className="font-semibold text-slate-900">mais altos padrões de qualidade</strong> em todos os processos, desde a <strong className="font-semibold text-slate-900">análise jurídica</strong> até a <strong className="font-semibold text-slate-900">execução financeira</strong>.
-        </>
-      ),
+      description: 'Mantemos os mais altos padrões de qualidade em todos os processos, desde a análise jurídica até a execução financeira.',
       icon: Crown,
       badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
       hoverColor: 'group-hover:text-[#c9a86a]',
@@ -606,11 +602,7 @@ function ValoresCorporativosSection() {
       id: 2,
       category: 'Visibilidade',
       title: 'Transparência Integral',
-      description: (
-        <>
-          Todos os processos são <strong className="font-semibold text-slate-900">documentados e auditáveis</strong>, garantindo <strong className="font-semibold text-slate-900">total visibilidade</strong> e previsibilidade para nossos parceiros.
-        </>
-      ),
+      description: 'Todos os processos são documentados e auditáveis, garantindo total visibilidade e previsibilidade para nossos parceiros.',
       icon: FileCheck,
       badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
       hoverColor: 'group-hover:text-[#171717]',
@@ -620,11 +612,7 @@ function ValoresCorporativosSection() {
       id: 3,
       category: 'Tecnologia',
       title: 'Inovação Contínua',
-      description: (
-        <>
-          Investimos constantemente em <strong className="font-semibold text-slate-900">tecnologia de ponta</strong> e metodologias ágeis para manter nossa <strong className="font-semibold text-slate-900">posição de liderança</strong> no mercado.
-        </>
-      ),
+      description: 'Investimos constantemente em tecnologia de ponta e metodologias ágeis para manter nossa posição de liderança no mercado.',
       icon: Cpu,
       badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
       hoverColor: 'group-hover:text-[#c9a86a]',
@@ -634,11 +622,7 @@ function ValoresCorporativosSection() {
       id: 4,
       category: 'Governança',
       title: 'Compliance Rigoroso',
-      description: (
-        <>
-          Operamos em <strong className="font-semibold text-slate-900">estrita conformidade</strong> com todas as regulamentações aplicáveis, mantendo <strong className="font-semibold text-slate-900">certificações internacionais</strong> de qualidade.
-        </>
-      ),
+      description: 'Operamos em estrita conformidade com todas as regulamentações aplicáveis, mantendo certificações internacionais de qualidade.',
       icon: Lock,
       badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
       hoverColor: 'group-hover:text-[#171717]',
@@ -648,11 +632,7 @@ function ValoresCorporativosSection() {
       id: 5,
       category: 'Agilidade',
       title: 'Liquidez Imediata',
-      description: (
-        <>
-          Antecipação ágil de recebíveis judiciais transformando <strong className="font-semibold text-slate-900">ativos acumulados</strong> em <strong className="font-semibold text-slate-900">caixa disponível</strong> com máxima rapidez.
-        </>
-      ),
+      description: 'Antecipação ágil de recebíveis judiciais transformando ativos acumulados em caixa disponível com máxima rapidez.',
       icon: Banknote,
       badgeBg: 'bg-[#c9a86a]/15 text-[#967434] group-hover:bg-[#c9a86a] group-hover:text-[#0b0b0c]',
       hoverColor: 'group-hover:text-[#c9a86a]',
@@ -662,11 +642,7 @@ function ValoresCorporativosSection() {
       id: 6,
       category: 'Segurança',
       title: 'Solidez Jurídica',
-      description: (
-        <>
-          Análise detalhada por <strong className="font-semibold text-slate-900">equipe especializada</strong> garantindo <strong className="font-semibold text-slate-900">previsibilidade, precisão</strong> e mitigação de riscos.
-        </>
-      ),
+      description: 'Análise detalhada por equipe especializada garantindo previsibilidade, precisão e mitigação de riscos.',
       icon: Scale,
       badgeBg: 'bg-slate-100 text-slate-800 group-hover:bg-[#171717] group-hover:text-white',
       hoverColor: 'group-hover:text-[#171717]',
@@ -707,7 +683,7 @@ function ValoresCorporativosSection() {
   // Disabled auto-roll carousel as requested
 
   return (
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px] overflow-hidden select-none">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px] overflow-hidden select-none">
       {/* Container cinza claro arredondado com bordas suaves */}
       <div className="max-w-[1240px] mx-auto bg-[#f4f4f6] rounded-[32px] md:rounded-[40px] p-8 sm:p-12 md:p-14 relative">
         
@@ -950,7 +926,7 @@ function ServicosSection() {
   }
 
   return (
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px] overflow-hidden select-none">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px] overflow-hidden select-none">
       {/* Container cinza claro arredondado com bordas suaves */}
       <div className="max-w-[1240px] mx-auto bg-[#f4f4f6] rounded-[32px] md:rounded-[40px] p-8 sm:p-12 md:p-14 relative">
         
@@ -1115,19 +1091,19 @@ function ServicosSection() {
 const HERO_TESTIMONIALS = [
   {
     id: 1,
-    author: 'Thàles Maciel',
-    badge: 'Local Guide',
+    author: 'Isaque Costa',
+    badge: 'Advogado Parceiro',
     date: 'Há 3 semanas',
     highlight: 'Atendimento ágil,',
-    quote: 'para mim o melhor deságio do mercado e pagamento rápido também. Com certeza voltarei a fazer negócios.',
+    quote: 'melhor deságio do mercado e pagamento rápido. Recomendo!',
   },
   {
     id: 2,
     author: 'Hayne Sandrine',
     badge: 'Cliente Yuve',
     date: 'Há 2 meses',
-    highlight: 'Atendimento eficiente e excelente',
-    quote: 'realizado pelo Felipe. Negociação rápida e sem burocracia. Recomendamos!',
+    highlight: 'Atendimento excelente,',
+    quote: 'negociação rápida e sem burocracia. Recomendamos!',
   },
   {
     id: 3,
@@ -1186,25 +1162,12 @@ function IndexComponent() {
 
   return (
     <>
-    {/* Full-screen Mobile View Block (Visible only on screens < md) */}
-    <div className="md:hidden fixed inset-0 z-[999999] bg-background flex flex-col items-center justify-center p-8 text-center select-none">
-      <motion.img
-        src={yuveLogo}
-        alt="Yuve Logo"
-        className="h-12 w-auto object-contain"
-        style={{ filter: 'brightness(0)' }}
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      />
-    </div>
-
-    <div className="min-h-screen bg-background text-foreground w-full max-w-[1400px] mx-auto px-4 md:px-[32px] flex flex-col justify-between py-2 md:py-3">
+      <div className="min-h-screen bg-background text-foreground w-full max-w-[1400px] mx-auto px-4 md:px-[32px] flex flex-col justify-between py-2 md:py-3">
       <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 md:gap-3">
         {/* 1) HEADER */}
-        <header className="shrink-0 pt-1 md:pt-2 flex items-center justify-between">
-          {/* Left: Logo */}
-          <a href="/" className="flex items-center group">
+        <header className="shrink-0 pt-6 sm:pt-7 md:pt-2 flex items-center justify-center md:justify-between">
+          {/* Logo (Centered on mobile, left on desktop) */}
+          <a href="/" className="flex items-center justify-center group mx-auto md:mx-0">
             <motion.img
               src={yuveLogo}
               alt="Yuve Logo"
@@ -1215,12 +1178,10 @@ function IndexComponent() {
               transition={{ duration: 0.5, ease: 'backOut' }}
             />
           </a>
-
-
         </header>
 
         {/* 2) HERO SECTION */}
-        <section className="shrink-0 pt-1 md:pt-2 text-center max-w-[1200px] mx-auto">
+        <section className="shrink-0 pt-[60px] md:pt-2 text-center max-w-[1200px] mx-auto">
           {/* Eyebrow Pill */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -1235,15 +1196,18 @@ function IndexComponent() {
           </motion.div>
 
           {/* H1 Heading */}
-          <h1 className="max-w-[1050px] mt-1.5 md:mt-2 text-[34px] sm:text-[44px] md:text-[54px] lg:text-[58px] font-medium leading-[1.05] tracking-[-0.035em] text-foreground mx-auto">
-            <div>
+          <h1
+            className="max-w-[1050px] mt-1.5 md:mt-2 text-[22px] min-[380px]:text-[26px] sm:text-[40px] md:text-[54px] lg:text-[58px] font-medium leading-[1.14] sm:leading-[1.05] tracking-[-0.035em] text-foreground mx-auto"
+            style={{ textWrap: 'balance' }}
+          >
+            <div className="sm:block inline">
               <AnimatedWords
-                text="Yuve Finance: Capital em movimento,"
+                text="Yuve Finance: Capital em movimento, "
                 delayStart={1.7}
                 stagger={0.05}
               />
             </div>
-            <div>
+            <div className="sm:block inline">
               <AnimatedWords
                 text="negócios em evolução"
                 delayStart={1.95}
@@ -1265,14 +1229,14 @@ function IndexComponent() {
             Tenha <span className="font-semibold">fluxo de caixa</span> e <span className="font-semibold">segurança</span> para o seu escritório e empresa.
           </motion.p>
 
-          {/* CTA Row */}
-          <div className="mt-2.5 md:mt-3 flex flex-wrap items-center justify-center gap-3">
+          {/* CTA Row (Symmetrical & Identical Button Sizing) */}
+          <div className="mt-3.5 md:mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <motion.a
               href="#contato"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 2.7 }}
-              className="rounded-full bg-[#171717] text-white hover:bg-black px-5 py-2.5 text-[13px] md:text-[14px] font-medium transition-all cursor-pointer flex items-center justify-center"
+              className="h-11 md:h-12 px-6 rounded-full bg-[#171717] text-white hover:bg-black text-[13.5px] md:text-[14px] font-medium transition-all cursor-pointer flex items-center justify-center w-[220px] sm:w-auto"
             >
               Solicite uma proposta
             </motion.a>
@@ -1281,13 +1245,11 @@ function IndexComponent() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 2.82 }}
-              className="relative text-sm font-semibold rounded-full h-11 md:h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer flex items-center justify-center bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355] hero-solicite-btn"
+              className="h-11 md:h-12 px-5 rounded-full bg-[#c9a86a] text-[#0b0b0c] hover:bg-[#b89355] text-[13.5px] md:text-[14px] font-medium transition-all cursor-pointer flex items-center justify-center gap-2 group w-[220px] sm:w-auto"
             >
-              <span className="relative z-10 transition-all duration-500 font-semibold">
-                Quero saber mais
-              </span>
-              <div className="absolute right-1 w-9 h-9 md:w-10 md:h-10 bg-[#0b0b0c] text-[#c9a86a] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] md:group-hover:right-[calc(100%-44px)] group-hover:rotate-45">
-                <ArrowUpRight size={16} />
+              <span>Quero saber mais</span>
+              <div className="w-6 h-6 rounded-full bg-[#0b0b0c] text-[#c9a86a] flex items-center justify-center transition-transform group-hover:rotate-45 shrink-0">
+                <ArrowUpRight size={13} />
               </div>
             </motion.a>
           </div>
@@ -1298,7 +1260,7 @@ function IndexComponent() {
           initial={{ scale: 0.2, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-          className="flex-1 min-h-0 mesh-showcase my-1 md:my-2 rounded-[20px] md:rounded-[24px] overflow-hidden p-3 md:p-[16px] flex flex-col justify-between"
+          className="flex-1 min-h-0 mesh-showcase mt-11 mb-2 md:mt-4 md:mb-2 rounded-[20px] md:rounded-[24px] overflow-hidden p-3 md:p-[16px] flex flex-col justify-between"
         >
           <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
             {/* LEFT INNER CARD */}
@@ -1361,7 +1323,7 @@ function IndexComponent() {
                 initial={{ scale: 0.2, opacity: 0, y: 15 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.95 }}
-                className="absolute right-0 bottom-0 top-0 h-full w-auto max-w-[55%] md:max-w-[60%] object-contain object-right-bottom pointer-events-none"
+                className="absolute -right-2 sm:right-0 bottom-0 top-0 h-full w-auto max-w-[52%] md:max-w-[60%] object-contain object-right-bottom pointer-events-none translate-x-1 sm:translate-x-0"
               />
             </motion.div>
 
@@ -1413,7 +1375,7 @@ function IndexComponent() {
                   initial={{ scale: 0.2, opacity: 0, y: 10 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.9 }}
-                  className="relative min-h-[140px] md:min-h-[155px] flex flex-col justify-center"
+                  className="relative min-h-[165px] sm:min-h-[145px] md:min-h-[155px] flex flex-col justify-center"
                 >
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -1434,7 +1396,7 @@ function IndexComponent() {
                       </p>
 
                       {/* Quote */}
-                      <blockquote className="mt-[6px] max-w-[500px] text-[25px] sm:text-[29px] md:text-[33px] lg:text-[36px] font-medium leading-[1.16] tracking-tight">
+                      <blockquote className="mt-[6px] max-w-[500px] text-[21px] sm:text-[28px] md:text-[33px] lg:text-[36px] font-medium leading-[1.16] tracking-tight">
                         <span className="text-foreground">
                           {HERO_TESTIMONIALS[testimonialIndex].highlight}
                         </span>{' '}
@@ -1508,14 +1470,14 @@ function IndexComponent() {
 
     {/* ── SOBRE A YUVE ── */}
 
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px]">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px]">
       <div className="max-w-[1240px] mx-auto flex flex-col items-center">
         
 
 
         {/* Headline */}
         <h2
-          className="text-center text-[34px] sm:text-[44px] md:text-[54px] lg:text-[60px] font-normal leading-[1.12] tracking-tight text-foreground max-w-[1140px] mx-auto mb-16 md:mb-20"
+          className="text-center text-[24px] sm:text-[38px] md:text-[52px] lg:text-[60px] font-normal leading-[1.18] sm:leading-[1.12] tracking-tight text-foreground max-w-[1140px] mx-auto mb-12 sm:mb-16 md:mb-20"
           style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}
         >
           <Copy delay={0.05}>
@@ -1572,10 +1534,10 @@ function IndexComponent() {
 
             {/* Bottom White Overlay Card */}
             <div className="relative z-10 rounded-[22px] bg-white p-6 md:p-7 text-slate-950 mt-auto">
-              <div className="text-[44px] md:text-[50px] font-medium leading-none tracking-tight text-slate-950">
+              <div className="text-[48px] sm:text-[54px] md:text-[50px] font-normal md:font-semibold leading-none tracking-tight text-slate-950">
                 <AnimatedNumber value={120} suffix="+" />
               </div>
-              <p className="mt-2 text-[13px] md:text-[14px] text-slate-600 font-normal leading-snug">
+              <p className="mt-2 text-[15px] sm:text-[16px] md:text-[14px] text-slate-700 font-normal md:font-medium leading-snug">
                 Escritórios de advocacia e empresas parceiras atendidas.
               </p>
             </div>
@@ -1597,10 +1559,10 @@ function IndexComponent() {
             />
 
             <div className="relative z-10">
-              <div className="text-[13px] md:text-[14px] font-medium text-slate-900">
+              <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal md:font-semibold text-slate-950">
                 Compromisso com liquidez
               </div>
-              <div className="text-[48px] md:text-[56px] font-medium tracking-tight text-slate-950 leading-none mt-1.5">
+              <div className="text-[54px] sm:text-[60px] md:text-[56px] font-normal md:font-bold tracking-tight text-slate-950 leading-none mt-1.5">
                 <AnimatedNumber value={100} suffix="%" />
               </div>
             </div>
@@ -1619,7 +1581,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-full bg-[#171717] text-[#c9a86a] flex items-center justify-center shadow-xs">
                     <Check className="w-3 h-3 stroke-[2.5]" />
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-900 tracking-tight">
+                  <span className="text-[12px] sm:text-[13px] font-normal md:font-semibold text-slate-900 tracking-tight">
                     Transferência Pix Concluída
                   </span>
                 </div>
@@ -1627,10 +1589,10 @@ function IndexComponent() {
 
               {/* Transfer amount with gold accent */}
               <div className="flex items-baseline justify-between mb-2.5">
-                <div className="text-[19px] sm:text-[21px] font-semibold text-slate-950 tracking-tight font-sans">
+                <div className="text-[20px] sm:text-[22px] font-normal md:font-bold text-slate-950 tracking-tight font-sans">
                   R$ 485.000<span className="text-[13px] text-slate-500 font-normal">,00</span>
                 </div>
-                <span className="text-[10.5px] text-slate-400 font-normal">Hoje, 14:32</span>
+                <span className="text-[11px] text-slate-500 font-normal md:font-medium">Hoje, 14:32</span>
               </div>
 
               {/* Animated Transfer Beam Path between Yuve & Client */}
@@ -1656,7 +1618,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-md bg-[#171717] text-[#c9a86a] flex items-center justify-center text-[9px] font-bold">
                     Y
                   </div>
-                  <span className="text-[11px] font-medium text-slate-700">Yuve B2B</span>
+                  <span className="text-[12px] font-normal md:font-semibold text-slate-800">Yuve B2B</span>
                 </div>
 
                 {/* Arrow */}
@@ -1671,7 +1633,7 @@ function IndexComponent() {
                   <div className="w-5 h-5 rounded-md bg-[#c9a86a] text-[#0b0b0c] flex items-center justify-center text-[9px] font-bold">
                     P
                   </div>
-                  <span className="text-[11px] font-medium text-slate-700">Parceiro</span>
+                  <span className="text-[12px] font-normal md:font-semibold text-slate-800">Parceiro</span>
                 </div>
               </div>
             </motion.div>
@@ -1687,7 +1649,7 @@ function IndexComponent() {
               </div>
 
               {/* Quote text */}
-              <p className="mt-4 text-[13px] md:text-[14px] leading-relaxed text-slate-900 font-medium">
+              <p className="mt-4 text-[15px] sm:text-[16px] md:text-[14px] leading-relaxed text-slate-950 font-normal md:font-semibold">
                 R$ 54 Milhões de reais negociados em 2026
               </p>
             </div>
@@ -1708,19 +1670,19 @@ function IndexComponent() {
               <Award className="absolute -right-3 -top-3 w-36 h-36 text-slate-950/[0.08] pointer-events-none stroke-[1] rotate-12" />
 
               <div className="relative z-10">
-                <div className="text-[13px] md:text-[14px] font-medium text-slate-900/80">
+                <div className="text-[15px] sm:text-[16px] md:text-[14px] font-normal md:font-semibold text-slate-950">
                   Expertise acumulada
                 </div>
-                <div className="text-[44px] md:text-[54px] font-medium tracking-tight text-slate-950 leading-none mt-2">
+                <div className="text-[50px] sm:text-[58px] md:text-[54px] font-normal md:font-bold tracking-tight text-slate-950 leading-none mt-2">
                   <AnimatedNumber value={40} suffix=" anos" />
                 </div>
-                <div className="text-[17px] md:text-[20px] font-medium text-slate-900/90 tracking-tight mt-1.5">
+                <div className="text-[19px] sm:text-[22px] md:text-[20px] font-normal md:font-bold text-slate-950 tracking-tight mt-1.5">
                   +7 anos de mercado
                 </div>
               </div>
 
-              <p className="relative z-10 mt-6 text-[17px] sm:text-[19px] md:text-[22px] leading-[1.35] tracking-tight text-slate-950/90 font-normal">
-                De <strong className="font-bold text-slate-950">experiência em finanças</strong>, <strong className="font-bold text-slate-950">auditoria</strong> e <strong className="font-bold text-slate-950">gestão eficiente</strong> de ativos judiciais no mercado brasileiro.
+              <p className="relative z-10 mt-6 text-[19px] sm:text-[21px] md:text-[22px] leading-[1.38] tracking-tight text-slate-950 font-normal">
+                De experiência em finanças, auditoria e gestão eficiente de ativos judiciais no mercado brasileiro.
               </p>
             </motion.div>
 
@@ -1735,10 +1697,10 @@ function IndexComponent() {
               {/* Refined low-opacity background watermark icon */}
               <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-20 h-20 text-white/[0.06] pointer-events-none stroke-[1]" />
 
-              <span className="relative z-10 text-[14px] md:text-[15px] font-medium text-slate-300">
+              <span className="relative z-10 text-[16px] sm:text-[17px] md:text-[15px] font-normal md:font-medium text-slate-200">
                 Operação & Compliance
               </span>
-              <span className="relative z-10 text-[26px] md:text-[32px] font-semibold text-white tracking-tight">
+              <span className="relative z-10 text-[28px] sm:text-[34px] md:text-[32px] font-normal md:font-bold text-white tracking-tight">
                 100% seguro
               </span>
             </motion.div>
@@ -1865,7 +1827,7 @@ function VantagensEstrategicasSection() {
   ]
 
   return (
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px] overflow-hidden select-none">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px] overflow-hidden select-none">
       <div className="max-w-[1240px] mx-auto space-y-6">
         {/* Header Superior */}
         <div className="flex flex-col items-center text-center mb-14 md:mb-16">
@@ -2130,7 +2092,7 @@ function AlgunsNumerosSection() {
   ]
 
   return (
-    <section className="bg-background w-full py-20 md:py-32 px-6 md:px-[64px] border-t border-slate-100">
+    <section className="bg-background w-full py-10 md:py-16 px-6 md:px-[64px] border-t border-slate-100">
       <div className="max-w-[1240px] mx-auto">
         {/* Header */}
         <motion.div
@@ -2149,7 +2111,7 @@ function AlgunsNumerosSection() {
         </motion.div>
 
         {/* 5-Column Clean Centered Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200/60 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-4 divide-y-0 lg:divide-x divide-slate-200/60 items-start">
           {stats.map((stat, index) => (
             <motion.div
               key={stat.id}
@@ -2161,7 +2123,7 @@ function AlgunsNumerosSection() {
                 ease: [0.16, 1, 0.3, 1],
                 delay: index * 0.06,
               }}
-              className={`flex flex-col items-center text-center pt-6 sm:pt-0 px-2 lg:px-4 ${
+              className={`flex flex-col items-center text-center pt-0 px-2 lg:px-4 ${
                 index > 0 ? 'lg:pl-6' : ''
               }`}
             >
@@ -2211,26 +2173,26 @@ function CriteriosElegibilidadeSection() {
       theme: {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
-        subTextColor: 'text-slate-300',
+        subTextColor: 'text-white',
         checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
-        boldColor: 'text-white font-semibold',
+        boldColor: 'text-white font-bold',
       },
       image: expertiseImg,
       criteria: [
         <>
-          Carteira mínima de <strong className="font-semibold text-white">50 processos</strong> com créditos judiciais pendentes
+          Carteira mínima de <strong className="font-bold text-white">50 processos</strong> com créditos judiciais pendentes
         </>,
         <>
-          Faturamento anual superior a <strong className="font-semibold text-white">R$ 2 milhões</strong>
+          Faturamento anual superior a <strong className="font-bold text-white">R$ 2 milhões</strong>
         </>,
         <>
-          Equipe jurídica especializada em <strong className="font-semibold text-white">direito previdenciário, trabalhista ou administrativo</strong>
+          Equipe jurídica especializada em <strong className="font-bold text-white">direito previdenciário, trabalhista ou administrativo</strong>
         </>,
         <>
-          Sistemas de gestão processual estruturados (<strong className="font-semibold text-white">Projuris, Astrea</strong>, ou similares)
+          Sistemas de gestão processual estruturados (<strong className="font-bold text-white">Projuris, Astrea</strong>, ou similares)
         </>,
         <>
-          Certificação <strong className="font-semibold text-white">OAB em dia</strong> e histórico de conformidade ética
+          Certificação <strong className="font-bold text-white">OAB em dia</strong> e histórico de conformidade ética
         </>,
       ],
     },
@@ -2242,26 +2204,26 @@ function CriteriosElegibilidadeSection() {
       theme: {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
-        subTextColor: 'text-slate-300',
+        subTextColor: 'text-white',
         checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
-        boldColor: 'text-white font-semibold',
+        boldColor: 'text-white font-bold',
       },
       image: scalableBusinessImg,
       criteria: [
         <>
-          Processos próprios com valores superiores a <strong className="font-semibold text-white">R$ 100.000 por ação</strong>
+          Processos próprios com valores superiores a <strong className="font-bold text-white">R$ 100.000 por ação</strong>
         </>,
         <>
-          <strong className="font-semibold text-white">Departamento jurídico estruturado</strong> ou assessoria jurídica especializada
+          <strong className="font-bold text-white">Departamento jurídico estruturado</strong> ou assessoria jurídica especializada
         </>,
         <>
-          Capacidade de fornecimento de <strong className="font-semibold text-white">documentação processual completa</strong>
+          Capacidade de fornecimento de <strong className="font-bold text-white">documentação processual completa</strong>
         </>,
         <>
-          Aprovação em <strong className="font-semibold text-white">due diligence corporativa</strong> e compliance
+          Aprovação em <strong className="font-bold text-white">due diligence corporativa</strong> e compliance
         </>,
         <>
-          Interesse em soluções de <strong className="font-semibold text-white">otimização de capital de giro</strong>
+          Interesse em soluções de <strong className="font-bold text-white">otimização de capital de giro</strong>
         </>,
       ],
     },
@@ -2273,26 +2235,26 @@ function CriteriosElegibilidadeSection() {
       theme: {
         bannerBg: 'bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#09090b]',
         textColor: 'text-white',
-        subTextColor: 'text-slate-300',
+        subTextColor: 'text-white',
         checkBg: 'bg-[#c9a86a]/20 text-[#c9a86a]',
-        boldColor: 'text-white font-semibold',
+        boldColor: 'text-white font-bold',
       },
       image: investmentFundImg,
       criteria: [
         <>
-          Patrimônio sob gestão superior a <strong className="font-semibold text-white">R$ 50 milhões</strong>
+          Patrimônio sob gestão superior a <strong className="font-bold text-white">R$ 50 milhões</strong>
         </>,
         <>
-          Apetite para <strong className="font-semibold text-white">investimentos alternativos</strong> e ativos judiciais
+          Apetite para <strong className="font-bold text-white">investimentos alternativos</strong> e ativos judiciais
         </>,
         <>
-          Estrutura de <strong className="font-semibold text-white">compliance e gestão de riscos</strong> estabelecida
+          Estrutura de <strong className="font-bold text-white">compliance e gestão de riscos</strong> estabelecida
         </>,
         <>
-          Horizonte de investimento compatível com prazos processuais (<strong className="font-semibold text-white">12-36 meses</strong>)
+          Horizonte de investimento compatível com prazos processuais (<strong className="font-bold text-white">12-36 meses</strong>)
         </>,
         <>
-          Registro <strong className="font-semibold text-white">CVM</strong> ou estrutura de investimento qualificado
+          Registro <strong className="font-bold text-white">CVM</strong> ou estrutura de investimento qualificado
         </>,
       ],
     },
@@ -2301,7 +2263,7 @@ function CriteriosElegibilidadeSection() {
   const currentData = categorias.find((c) => c.id === activeTab)!
 
   return (
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px] overflow-hidden select-none">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px] overflow-hidden select-none">
       <div className="max-w-[1240px] mx-auto">
         {/* Header Superior */}
         <div className="flex flex-col items-center text-center mb-12 md:mb-14">
@@ -2314,7 +2276,7 @@ function CriteriosElegibilidadeSection() {
           </Copy>
 
           {/* Interactive Category Selector Tabs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 bg-[#f0f0f2] rounded-full max-w-full">
+          <div className="mt-6 md:mt-8 w-full max-w-md sm:max-w-max mx-auto p-1.5 bg-[#f0f0f2] rounded-2xl sm:rounded-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1.5">
             {categorias.map((cat) => {
               const TabIcon = cat.icon
               const isSelected = activeTab === cat.id
@@ -2323,9 +2285,9 @@ function CriteriosElegibilidadeSection() {
                 <button
                   key={cat.id}
                   onClick={() => setActiveTab(cat.id as any)}
-                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl sm:rounded-full text-[13px] sm:text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#171717] text-[#c9a86a]'
+                      ? 'bg-[#171717] text-[#c9a86a] shadow-sm'
                       : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
                   }`}
                 >
@@ -2345,8 +2307,8 @@ function CriteriosElegibilidadeSection() {
           transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
           className={`relative overflow-hidden rounded-[28px] md:rounded-[36px] ${currentData.theme.bannerBg} p-7 sm:p-10 md:p-14 min-h-[460px] md:min-h-[500px] flex flex-col justify-between`}
         >
-          {/* Background Image on Right side with Progressive Backdrop Blur Fade */}
-          <div className="absolute top-0 right-0 w-full md:w-[65%] h-full pointer-events-none overflow-hidden">
+          {/* Background Image on Right side (Hidden on Mobile for Solid Brand Background) */}
+          <div className="absolute top-0 right-0 w-full md:w-[65%] h-full pointer-events-none overflow-hidden hidden md:block">
             <img
               src={currentData.image}
               alt={currentData.title}
@@ -2443,7 +2405,7 @@ function CriteriosElegibilidadeSection() {
 // ── DOCUMENTAÇÃO & PARA QUEM É SECTION ─────────────────────────────────
 function DocumentacaoParaQuemESection() {
   return (
-    <section className="bg-background w-full py-20 md:py-28 px-4 md:px-[32px] overflow-hidden select-none">
+    <section className="bg-background w-full py-10 md:py-16 px-4 md:px-[32px] overflow-hidden select-none">
       <div className="max-w-[1240px] mx-auto">
         
         {/* Bloco Superior: Documentação Necessária */}
@@ -2763,7 +2725,7 @@ function FormularioSection() {
                 className="w-full h-12 md:h-13 px-4 rounded-xl md:rounded-2xl bg-white border border-slate-200 text-slate-950 placeholder:text-slate-400 focus:outline-none focus:border-[#c9a86a] focus:ring-2 focus:ring-[#c9a86a]/20 transition-all text-[14px] sm:text-[15px]"
               />
               <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 mt-2 font-medium">
-                💡 Caso não saiba o número, inclua o número <strong className="font-semibold text-slate-900">0</strong>
+                Caso não saiba o número, inclua o número <strong className="font-semibold text-slate-900">0</strong>
               </p>
             </div>
 
@@ -2853,7 +2815,7 @@ function FooterSection() {
 
             {/* Slogan */}
             <div className="relative z-10 mt-auto flex flex-col gap-6">
-              <motion.h3 variants={footerChildVariants} className="text-[30px] sm:text-[36px] md:text-[40px] font-normal leading-[1.18] tracking-tight text-white max-w-[380px]" style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}>
+              <motion.h3 variants={footerChildVariants} className="text-[36px] sm:text-[44px] md:text-[48px] lg:text-[52px] font-normal leading-[1.12] tracking-tight text-white max-w-[480px]" style={{ fontFamily: 'Inter Tight, Inter, sans-serif' }}>
                 Sua empresa com liquidez imediata, <span className="font-semibold text-[#c9a86a]">powered by Yuve.</span>
               </motion.h3>
             </div>
